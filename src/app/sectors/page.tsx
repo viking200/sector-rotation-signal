@@ -75,8 +75,10 @@ export default function SectorsPage() {
     }
   });
 
-  const volumeBarData = Object.values(latestVolume).map((v) => ({
+  const latestVolumeEntries = Object.values(latestVolume);
+  const volumeBarData = latestVolumeEntries.map((v) => ({
     name: sectorAbbreviations[v.sector] || v.sector.slice(0, 4),
+    sector: v.sector,
     volumeRatio: v.volumeRatio,
   }));
 
@@ -153,6 +155,7 @@ export default function SectorsPage() {
                           <th className="text-right font-medium text-muted-foreground px-3 py-3">Daily</th>
                           <th className="text-right font-medium text-muted-foreground px-3 py-3">Weekly</th>
                           <th className="text-right font-medium text-muted-foreground px-3 py-3">Monthly</th>
+                          <th className="text-right font-medium text-muted-foreground px-3 py-3">Quarterly</th>
                           <th className="text-right font-medium text-muted-foreground px-3 py-3">YTD</th>
                           <th className="text-right font-medium text-muted-foreground px-3 py-3">RS</th>
                           <th className="text-center font-medium text-muted-foreground px-3 py-3">Trend</th>
@@ -181,6 +184,9 @@ export default function SectorsPage() {
                             </td>
                             <td className={`text-right px-3 py-3 text-xs font-mono ${s.monthly >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                               {formatPercent(s.monthly)}
+                            </td>
+                            <td className={`text-right px-3 py-3 text-xs font-mono ${s.quarterly >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                              {formatPercent(s.quarterly)}
                             </td>
                             <td className={`text-right px-3 py-3 text-xs font-mono ${s.ytd >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                               {formatPercent(s.ytd)}
@@ -257,7 +263,7 @@ export default function SectorsPage() {
                     xAxisKey="name"
                     height={300}
                     colorByValue={false}
-                    colors={Object.keys(sectorAbbreviations).map((s) => getSectorColor(s))}
+                    colors={volumeBarData.map((v) => getSectorColor(v.sector))}
                     yAxisFormatter={(v) => `${v}x`}
                   />
                 </CardContent>
@@ -270,8 +276,10 @@ export default function SectorsPage() {
                 </CardHeader>
                 <CardContent>
                   {(() => {
-                    const anomalies = volumeData.filter((v) => v.anomaly);
-                    const recentAnomalies = anomalies.slice(-10);
+                    const recentAnomalies = volumeData
+                      .filter((v) => v.anomaly)
+                      .sort((a, b) => b.date.localeCompare(a.date))
+                      .slice(0, 10);
                     if (recentAnomalies.length === 0) {
                       return <p className="text-sm text-muted-foreground">No volume anomalies detected in sample data.</p>;
                     }
@@ -303,6 +311,25 @@ export default function SectorsPage() {
           {/* ─── Volatility Tab ──────────────────────────────── */}
           <TabsContent value="volatility">
             <div className="space-y-6 mt-6">
+              <Card className="bg-card/50">
+                <CardHeader>
+                  <CardTitle className="text-base">Realized vs. Implied Volatility Comparison</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <BarChart
+                    data={volCompareData}
+                    bars={[
+                      { key: "realized", color: "hsl(199, 89%, 48%)", name: "Realized Vol (%)" },
+                      { key: "implied", color: "hsl(30, 80%, 55%)", name: "Implied Vol (%)" },
+                    ]}
+                    xAxisKey="name"
+                    height={300}
+                    showLegend
+                    yAxisFormatter={(v) => `${v}%`}
+                  />
+                </CardContent>
+              </Card>
+
               <Card className="bg-card/50">
                 <CardHeader>
                   <CardTitle className="text-base">Realized vs. Implied Volatility by Sector</CardTitle>

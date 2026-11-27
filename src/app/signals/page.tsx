@@ -115,7 +115,9 @@ export default function SignalsPage() {
                         }`}
                         style={{
                           backgroundColor: regimeColors[key],
-                          ...(key === regime.regime ? { ringColor: regimeColors[key] } : {}),
+                          ...(key === regime.regime
+                            ? ({ "--tw-ring-color": regimeColors[key] } as React.CSSProperties)
+                            : {}),
                         }}
                       />
                       <span className={`text-[10px] ${key === regime.regime ? "text-foreground font-medium" : "text-muted-foreground/40"}`}>
@@ -286,13 +288,27 @@ export default function SignalsPage() {
                   </div>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground/50 block mb-1">Preceding Signals</span>
-                  <div className="flex gap-1 flex-wrap">
-                    {corr.precedingSignals.map((id) => (
-                      <span key={id} className="text-[10px] font-mono bg-accent px-1.5 py-0.5 rounded">
-                        {id}
-                      </span>
-                    ))}
+                  <span className="text-[10px] text-muted-foreground/50 block mb-1.5">Preceding Signals</span>
+                  <div className="space-y-1.5">
+                    {corr.precedingSignals.map((id) => {
+                      const matched = signals.find((s) => s.id === id);
+                      if (!matched) {
+                        return (
+                          <span key={id} className="inline-block text-[10px] font-mono bg-accent px-1.5 py-0.5 rounded mr-1">
+                            {id}
+                          </span>
+                        );
+                      }
+                      return (
+                        <div key={id} className="flex items-center gap-2 text-[11px] bg-accent/50 px-2 py-1 rounded">
+                          <span className="font-mono text-primary/70 shrink-0">{id}</span>
+                          <span className="text-muted-foreground truncate">{matched.description}</span>
+                          <span className="text-muted-foreground/60 font-mono shrink-0 ml-auto">
+                            {matched.date}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </CardContent>

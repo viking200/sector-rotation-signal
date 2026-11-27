@@ -11,6 +11,7 @@ import {
   Legend,
 } from "recharts";
 import { chartTheme } from "@/lib/chart-config";
+import { formatShortDate } from "@/lib/utils";
 
 interface AreaChartProps {
   data: Record<string, unknown>[];
@@ -47,13 +48,7 @@ export function AreaChart({
           tick={{ fill: chartTheme.textColor, fontSize: chartTheme.fontSize }}
           tickLine={false}
           axisLine={false}
-          tickFormatter={(v) => {
-            if (typeof v === "string" && v.includes("-")) {
-              const d = new Date(v);
-              return `${d.getMonth() + 1}/${d.getDate()}`;
-            }
-            return v;
-          }}
+          tickFormatter={(v) => (typeof v === "string" && v.includes("-") ? formatShortDate(v) : String(v))}
           interval="preserveStartEnd"
           minTickGap={40}
         />

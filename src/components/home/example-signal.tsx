@@ -32,12 +32,14 @@ export function ExampleSignal() {
             <LineChart
               data={sampleHomeSignalData}
               dataKeys={[
-                { key: "relativeStrength", color: "hsl(199, 89%, 48%)", name: "Relative Strength" },
-                { key: "volatility", color: "hsl(0, 72%, 51%)", name: "Volatility" },
-                { key: "volumeRatio", color: "hsl(160, 60%, 45%)", name: "Volume Ratio" },
+                { key: "relativeStrength", color: "hsl(199, 89%, 48%)", name: "Relative Strength", yAxisId: "left" },
+                { key: "volumeRatio", color: "hsl(160, 60%, 45%)", name: "Volume Ratio", yAxisId: "left" },
+                { key: "volatility", color: "hsl(0, 72%, 51%)", name: "Volatility (%)", yAxisId: "right" },
               ]}
               height={350}
               showLegend
+              yAxisFormatter={(v) => v.toFixed(2)}
+              rightYAxisFormatter={(v) => `${v}%`}
             />
             {/* Regime band labels */}
             <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
