@@ -96,7 +96,7 @@ interface ProjectPhase {
 
 export const projectStatus: { phases: ProjectPhase[] } = {
   phases: [
-    { name: "Website & Presentation Layer", status: "in-progress" },
+    { name: "Website & Presentation Layer", status: "completed" },
     { name: "Data Pipeline Architecture", status: "planned" },
     { name: "Market Data Integration", status: "planned" },
     { name: "Feature Engineering", status: "planned" },

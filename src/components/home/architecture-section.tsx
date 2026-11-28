@@ -15,7 +15,7 @@ const layers = [
     title: "Presentation",
     tech: "Next.js, React, Tailwind CSS",
     description: "Interactive research website and analytical dashboard",
-    status: "In Progress",
+    status: "Completed",
   },
   {
     icon: Server,
@@ -78,9 +78,11 @@ export function ArchitectureSection() {
                   </div>
                   <span
                     className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                      layer.status === "In Progress"
-                        ? "bg-primary/10 text-primary"
-                        : "bg-muted text-muted-foreground"
+                      layer.status === "Completed"
+                        ? "bg-emerald-500/10 text-emerald-500"
+                        : layer.status === "In Progress"
+                          ? "bg-primary/10 text-primary"
+                          : "bg-muted text-muted-foreground"
                     }`}
                   >
                     {layer.status}

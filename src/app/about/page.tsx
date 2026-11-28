@@ -32,11 +32,11 @@ const techStack = [
   { category: "Infrastructure (Planned)", items: ["Vercel (frontend)", "Docker", "Scheduled tasks"] },
 ];
 
-const roadmap = [
+const roadmap: { phase: string; title: string; status: "completed" | "in-progress" | "planned"; items: string[] }[] = [
   {
     phase: "Phase 1",
     title: "Website & Presentation",
-    status: "in-progress" as const,
+    status: "completed" as const,
     items: [
       "Research-oriented website",
       "Project concept and methodology presentation",
@@ -274,10 +274,10 @@ export default function AboutPage() {
                     {phase.title}
                   </CardTitle>
                   <Badge
-                    variant={phase.status === "in-progress" ? "default" : "secondary"}
+                    variant={phase.status === "completed" ? "success" : phase.status === "in-progress" ? "default" : "secondary"}
                     className="text-[10px]"
                   >
-                    {phase.status === "in-progress" ? "In Progress" : "Planned"}
+                    {phase.status === "completed" ? "Complete" : phase.status === "in-progress" ? "In Progress" : "Planned"}
                   </Badge>
                 </div>
               </CardHeader>
