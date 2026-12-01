@@ -7,15 +7,15 @@ const detections = [
     icon: Volume2,
     title: "Volume Divergence",
     description:
-      "Monitoring whether abnormal trading volume in specific sectors, relative to their historical norms, may indicate capital reallocation before it becomes visible in price.",
-    metric: "Volume Ratio",
+      "Monitoring 20-day volume z-scores and ratios in specific sectors relative to their historical norms to detect unusual institutional reallocation.",
+    metric: "Volume Z-Score",
   },
   {
     icon: Activity,
     title: "Volatility Divergence",
     description:
-      "Tracking the spread between realized and implied volatility across sectors to test whether widening spreads in certain sectors may precede broader market stress.",
-    metric: "Vol Spread",
+      "Tracking 10d/20d sector realized volatility, volatility relative to SPY, and the VIX − realized volatility spread to test for rising market stress.",
+    metric: "VIX − Realized Vol",
   },
   {
     icon: GitBranch,

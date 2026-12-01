@@ -25,9 +25,9 @@ export const metadata: Metadata = {
 
 const techStack = [
   { category: "Frontend", items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "Recharts"] },
-  { category: "Data Pipeline (Planned)", items: ["Python", "pandas", "DuckDB", "Parquet", "Airflow/Prefect"] },
+  { category: "Data Pipeline (Phase 2)", items: ["Python 3.13", "pandas", "DuckDB", "Parquet", "pytest"] },
   { category: "API (Planned)", items: ["FastAPI", "Pydantic", "REST API"] },
-  { category: "Data Sources (Planned)", items: ["Yahoo Finance API", "Alpha Vantage", "CBOE (options data)"] },
+  { category: "Data Sources", items: ["yfinance (PriceProvider)", "^VIX Index", "Tiingo / Alpha Vantage (swappable)"] },
   { category: "Reporting (Planned)", items: ["Power BI", "Interactive dashboards"] },
   { category: "Infrastructure (Planned)", items: ["Vercel (frontend)", "Docker", "Scheduled tasks"] },
 ];
@@ -47,12 +47,12 @@ const roadmap: { phase: string; title: string; status: "completed" | "in-progres
   {
     phase: "Phase 2",
     title: "Data Pipeline",
-    status: "planned" as const,
+    status: "in-progress" as const,
     items: [
-      "Market data ingestion from public APIs",
-      "Data validation and quality checks",
-      "DuckDB analytical storage",
-      "Parquet file management",
+      "Swappable PriceProvider ingestion (yfinance)",
+      "Validation checks & pipeline_runs audit log",
+      "Append-only Bronze & DuckDB Silver tables",
+      "Per-ticker Parquet snapshots",
     ],
   },
   {

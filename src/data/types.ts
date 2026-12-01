@@ -1,13 +1,12 @@
 // ─── Sector Performance ─────────────────────────────────────────────
 export interface SectorPerformance {
-  sector: string;
   ticker: string;
   daily: number;
   weekly: number;
   monthly: number;
   quarterly: number;
   ytd: number;
-  relativeStrength: number;
+  rsScore: number; // 0-100 percentile rank
   rsTrend: "improving" | "declining" | "stable";
 }
 
@@ -18,35 +17,38 @@ export interface TimeSeriesPoint {
 }
 
 export interface SectorTimeSeries {
-  sector: string;
+  ticker: string;
   data: TimeSeriesPoint[];
 }
 
 // ─── Volume Data ────────────────────────────────────────────────────
 export interface VolumeDataPoint {
   date: string;
-  sector: string;
+  ticker: string;
   volume: number;
   avgVolume: number;
   volumeRatio: number;
-  anomaly: boolean;
+  volumeZScore: number; // 20-day window excluding today
+  anomaly: boolean; // |volumeZScore| >= 2.0
 }
 
 // ─── Volatility Data ────────────────────────────────────────────────
 export interface VolatilityDataPoint {
   date: string;
-  sector: string;
-  realizedVol: number;
-  impliedVol: number;
-  volSpread: number;
+  ticker: string;
+  realizedVol10d: number;
+  realizedVol20d: number;
+  volVsSpy: number; // ratio: realizedVol20d / spyRealizedVol20d
+  vix: number; // market-level ^VIX
+  volSpread: number; // vix - realizedVol20d
 }
 
 // ─── Rotation Signal ────────────────────────────────────────────────
 export interface RotationSignal {
   id: string;
   date: string;
-  fromSector: string;
-  toSector: string;
+  fromTicker: string;
+  toTicker: string;
   strength: number; // 0-100
   confidence: number; // 0-1
   volumeConfirmation: boolean;
@@ -76,7 +78,7 @@ export interface SignalEvent {
   type: "rotation_detected" | "regime_change" | "volume_anomaly" | "volatility_spike";
   severity: "low" | "medium" | "high";
   description: string;
-  sectors: string[];
+  tickers: string[];
   leadTimeDays?: number;
   confirmed?: boolean;
 }
@@ -94,8 +96,8 @@ export interface CorrectionEvent {
 
 // ─── Sector Relative Strength ───────────────────────────────────────
 export interface SectorRelativeStrength {
-  sector: string;
-  rs: number;
+  ticker: string;
+  rsRatio: number; // sector / SPY rebased near 1.0
   rsMA: number;
   trend: "improving" | "declining" | "stable";
   rank: number;
@@ -105,14 +107,14 @@ export interface SectorRelativeStrength {
 export interface RotationScore {
   date: string;
   score: number; // 0-100, higher = more rotation
-  sectors: Record<string, number>;
+  sectors: Record<string, number>; // keyed by ticker (XLK, XLV, ...)
 }
 
 // ─── Data Service Interface ─────────────────────────────────────────
 export interface DataService {
   getSectorPerformance(): Promise<SectorPerformance[]>;
-  getVolumeData(sector?: string): Promise<VolumeDataPoint[]>;
-  getVolatilityData(sector?: string): Promise<VolatilityDataPoint[]>;
+  getVolumeData(ticker?: string): Promise<VolumeDataPoint[]>;
+  getVolatilityData(ticker?: string): Promise<VolatilityDataPoint[]>;
   getRotationSignals(): Promise<RotationSignal[]>;
   getCurrentRegime(): Promise<MarketRegime>;
   getRegimeHistory(): Promise<RegimeHistory[]>;

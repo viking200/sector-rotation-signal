@@ -37,16 +37,16 @@ class SampleDataService implements DataService {
     return sampleSectorPerformance;
   }
 
-  async getVolumeData(sector?: string): Promise<VolumeDataPoint[]> {
-    if (sector) {
-      return sampleVolumeData.filter((d) => d.sector === sector);
+  async getVolumeData(ticker?: string): Promise<VolumeDataPoint[]> {
+    if (ticker) {
+      return sampleVolumeData.filter((d) => d.ticker === ticker);
     }
     return sampleVolumeData;
   }
 
-  async getVolatilityData(sector?: string): Promise<VolatilityDataPoint[]> {
-    if (sector) {
-      return sampleVolatilityData.filter((d) => d.sector === sector);
+  async getVolatilityData(ticker?: string): Promise<VolatilityDataPoint[]> {
+    if (ticker) {
+      return sampleVolatilityData.filter((d) => d.ticker === ticker);
     }
     return sampleVolatilityData;
   }

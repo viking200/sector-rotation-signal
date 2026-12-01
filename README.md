@@ -2,7 +2,7 @@
 
 **Detecting Market Regime Changes Through Volume & Volatility Divergence**
 
-A Data Engineering & Quantitative Research project investigating whether cross-sector capital rotation—measured through relative strength, trading volume anomalies, and implied-vs.-realized volatility spreads across the 11 U.S. GICS sector SPDR ETFs—exhibits detectable patterns prior to broader market corrections.
+A Data Engineering & Quantitative Research project investigating whether cross-sector capital rotation—measured through relative strength (`rsRatio` / `rsScore`), trading volume z-scores (`volumeZScore`), and the **VIX − realized volatility spread** (`vix - sectorRealizedVol`) alongside sector-to-`SPY` volatility (`volVsSpy`) across the 11 U.S. GICS sector SPDR ETFs—exhibits detectable patterns prior to broader market corrections.
 
 > **Current Status — Phase 1 Complete / Phase 2 In Progress:**
 > The Next.js presentation layer (Phase 1) is complete and runs on synthetic demonstration data via [`DataService`](src/data/types.ts). Phase 2 (Python ingestion & local DuckDB/Parquet storage) is currently being built inside [`pipeline/`](pipeline/). Nothing in this project constitutes investment advice.
@@ -12,12 +12,12 @@ A Data Engineering & Quantitative Research project investigating whether cross-s
 ## Research Scope
 
 - **Core Question:** *When do sector rotations precede broader market corrections?*
-- **Universe:** 11 GICS Sector SPDR ETFs (`XLK`, `XLV`, `XLF`, `XLE`, `XLY`, `XLP`, `XLI`, `XLB`, `XLU`, `XLRE`, `XLC`) benchmarked against the S&P 500.
+- **Universe:** 11 GICS Sector SPDR ETFs (`XLK`, `XLV`, `XLF`, `XLE`, `XLY`, `XLP`, `XLI`, `XLB`, `XLU`, `XLRE`, `XLC`) benchmarked against `SPY` and market-level `^VIX`. Identity keys use `ticker` everywhere; display names live in [`src/lib/constants.ts`](src/lib/constants.ts).
 - **Market Regimes:** `risk-on`, `rotation`, `risk-off`, and `crisis`.
 - **Signals Under Investigation:**
-  1. **Relative Strength:** Sector performance relative to the broad market.
-  2. **Volume Divergence:** Sector volume ratios (`current / moving average`) and z-score anomalies.
-  3. **Volatility Divergence:** Realized vs. implied volatility spreads across cyclical and defensive sectors.
+  1. **Relative Strength (`rsRatio` & `rsScore`):** `rsRatio` measures sector price relative to `SPY` (rebased near `1.0`); `rsScore` is the `0–100` cross-sectional percentile rank.
+  2. **Volume Divergence (`volumeRatio` & `volumeZScore`):** Rolling 20-day lookback excluding the current day; anomalies are explicitly flagged at `|volumeZScore| >= 2.0`.
+  3. **Volatility Divergence (`realizedVol10d`, `realizedVol20d`, `volVsSpy`, `vix`, `volSpread`):** Tracks 10-day and 20-day annualized sector realized volatility, `volVsSpy` (`realizedVol20d / spyRealizedVol20d`), market-level `vix` (`^VIX`), and the **VIX − realized volatility spread** defined as `volSpread = vix - sectorRealizedVol`.
 
 ---
 
@@ -56,9 +56,9 @@ Because all UI data flows through `createDataService()` in [`src/data/data-servi
 
 ### Data Sources (Phase 2)
 
-- **Daily EOD Prices & Volume:** Sourced via a swappable `PriceProvider` interface (`fetch_prices(tickers, start, end)`), initially backed by `yfinance` for the 11 GICS sector SPDR ETFs (`XLK`–`XLC`), `SPY` (benchmark), and `^VIX` (market volatility index). Designed to swap in Tiingo or Alpha Vantage without changing downstream code.
-- **Volatility Metrics:** Combines `^VIX` with 10-day and 20-day rolling realized volatility per sector ETF and each sector's volatility relative to `SPY`.
-- **Local Caching:** Raw snapshots are archived as portable **Parquet** files (`data/raw/`), while **DuckDB** (`data/market.duckdb`) serves as the working analytical store using idempotent `INSERT OR REPLACE` upserts.
+- **Daily EOD Prices & Volume:** Sourced via a swappable `PriceProvider` interface (`fetch_prices(tickers, start, end)`), initially backed by `yfinance` (`auto_adjust=False`, pinned in `pipeline/pyproject.toml`) for the 11 GICS sector SPDR ETFs (`XLK`–`XLC`), `SPY` (benchmark), and `^VIX` (market volatility index). Designed to swap in Tiingo or Alpha Vantage without changing downstream code.
+- **Volatility Metrics:** Combines market-level `vix` (`^VIX`) with 10-day and 20-day rolling realized volatility per sector ETF (`realizedVol10d`, `realizedVol20d`), each sector's volatility ratio relative to `SPY` (`volVsSpy`), and `volSpread = vix - sectorRealizedVol`.
+- **Local Caching (Bronze + Silver):** Bronze (`bronze_ohlcv` + per-ticker Parquet files in `data/raw/`) is **append-only** with `ingested_at` and `source` columns for auditability. Silver separates tradeable ETFs (`silver_etf_ohlcv`, positive volume) from indices (`silver_index_prices`, `^VIX`, no volume) and uses idempotent `INSERT OR REPLACE` upserts with a 5-day overlap window to pick up late corrections. Pipeline executions are logged in `pipeline_runs`.
 
 ### Commands
 

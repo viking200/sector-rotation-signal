@@ -6,18 +6,18 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-from pipeline.config import VOLATILITY_INDEX_TICKER
+from pipeline.config import BENCHMARK_TICKER, VOLATILITY_INDEX_TICKER
 from pipeline.providers import NORMALIZED_COLUMNS
 
 
 @dataclass
 class ValidationReport:
-    """Summary of validation checks and any warnings or errors."""
+    """Summary of validation checks, outliers, and errors."""
 
     rows_in: int = 0
     rows_out: int = 0
     dropped_nulls: int = 0
-    duplicates_removed: int = 0
+    extreme_move_flags: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
 
@@ -26,8 +26,11 @@ class ValidationReport:
         return len(self.errors) == 0
 
 
-def validate_ohlcv(df: pd.DataFrame) -> tuple[pd.DataFrame, ValidationReport]:
-    """Validate and clean raw OHLCV data before storage."""
+def validate_ohlcv(
+    df: pd.DataFrame,
+    spy_calendar: set | None = None,
+) -> tuple[pd.DataFrame, ValidationReport]:
+    """Validate Bronze OHLCV records before promotion to Silver tables."""
     report = ValidationReport(rows_in=len(df))
 
     missing_cols = [c for c in NORMALIZED_COLUMNS if c not in df.columns]
@@ -43,49 +46,76 @@ def validate_ohlcv(df: pd.DataFrame) -> tuple[pd.DataFrame, ValidationReport]:
     clean["date"] = pd.to_datetime(clean["date"]).dt.date
     for col in ("open", "high", "low", "close", "adj_close"):
         clean[col] = pd.to_numeric(clean[col], errors="coerce")
-    clean["volume"] = pd.to_numeric(clean["volume"], errors="coerce")
+    clean["volume"] = pd.to_numeric(clean["volume"], errors="coerce").astype("Int64")
 
-    # Drop rows missing essential price/volume fields
+    # Drop rows missing essential core price fields (volume may be null for indices)
     before_nulls = len(clean)
-    clean = clean.dropna(subset=["date", "ticker", "close", "adj_close", "volume"])
+    clean = clean.dropna(subset=["date", "ticker", "close", "adj_close"])
     report.dropped_nulls = before_nulls - len(clean)
 
-    clean["volume"] = clean["volume"].astype("int64")
-
-    # Positivity checks
-    bad_prices = clean[(clean["close"] <= 0) | (clean["adj_close"] <= 0)]
-    if not bad_prices.empty:
+    # 1. No duplicate (date, ticker) keys
+    dup_mask = clean.duplicated(subset=["date", "ticker"], keep=False)
+    if dup_mask.any():
+        dup_count = int(clean.duplicated(subset=["date", "ticker"]).sum())
         report.errors.append(
-            f"Found {len(bad_prices)} rows with non-positive close/adj_close."
+            f"Found {dup_count} duplicate (date, ticker) key(s) in batch."
         )
 
-    bad_volume = clean[clean["volume"] < 0]
-    if not bad_volume.empty:
+    # 2. Positive prices across OHLC & adj_close
+    price_cols = ["open", "high", "low", "close", "adj_close"]
+    for col in price_cols:
+        non_null = clean[col].dropna()
+        if (non_null <= 0).any():
+            bad_cnt = int((non_null <= 0).sum())
+            report.errors.append(f"Found {bad_cnt} rows with non-positive '{col}'.")
+
+    # 3. High >= Low check
+    hl = clean.dropna(subset=["high", "low"])
+    bad_hl = hl[hl["high"] < hl["low"]]
+    if not bad_hl.empty:
         report.errors.append(
-            f"Found {len(bad_volume)} rows with negative volume."
+            f"Found {len(bad_hl)} rows where high < low."
         )
 
-    zero_vol_etfs = clean[
-        (clean["ticker"] != VOLATILITY_INDEX_TICKER) & (clean["volume"] == 0)
-    ]
-    if not zero_vol_etfs.empty:
-        report.warnings.append(
-            f"Found {len(zero_vol_etfs)} ETF rows with zero volume."
+    # 4. Non-negative volume (and non-null for tradeable ETFs; ^VIX volume is nullable)
+    etf_rows = clean[clean["ticker"] != VOLATILITY_INDEX_TICKER]
+    if etf_rows["volume"].isna().any():
+        report.errors.append(
+            f"Found {int(etf_rows['volume'].isna().sum())} ETF rows with null volume."
+        )
+    non_null_vol = clean["volume"].dropna()
+    if (non_null_vol < 0).any():
+        report.errors.append(
+            f"Found {int((non_null_vol < 0).sum())} rows with negative volume."
         )
 
-    # Deduplicate (date, ticker) keeping latest
-    before_dedup = len(clean)
-    clean = clean.drop_duplicates(subset=["date", "ticker"], keep="last")
-    report.duplicates_removed = before_dedup - len(clean)
+    # 5. Date gap comparison against SPY's trading calendar
+    ref_dates = set(spy_calendar or [])
+    spy_in_batch = set(clean[clean["ticker"] == BENCHMARK_TICKER]["date"].tolist())
+    ref_dates |= spy_in_batch
 
-    # Continuity warning: check for >5 calendar day gaps per ticker
-    for ticker, group in clean.groupby("ticker"):
-        dates = pd.to_datetime(group["date"]).sort_values()
-        max_gap = dates.diff().dt.days.max()
-        if pd.notna(max_gap) and max_gap > 5:
-            report.warnings.append(
-                f"{ticker}: max calendar gap of {int(max_gap)} days detected."
-            )
+    if ref_dates:
+        for ticker, group in clean.groupby("ticker"):
+            actual = set(group["date"].tolist())
+            t_min = min(actual)
+            t_max = max(actual)
+            expected = {d for d in ref_dates if t_min <= d <= t_max}
+            missing_vs_spy = sorted(expected - actual)
+            if missing_vs_spy:
+                report.warnings.append(
+                    f"{ticker}: missing {len(missing_vs_spy)} trading day(s) vs SPY calendar "
+                    f"(first: {missing_vs_spy[0]})."
+                )
+
+    # 6. Flag extreme daily moves exceeding ±15% on adj_close
+    clean = clean.sort_values(["ticker", "date"]).reset_index(drop=True)
+    returns = clean.groupby("ticker")["adj_close"].pct_change()
+    extreme = clean[returns.abs() > 0.15]
+    for idx, row in extreme.iterrows():
+        pct = returns.loc[idx] * 100.0
+        flag = f"{row['ticker']} on {row['date']}: {pct:+.2f}% daily move"
+        report.extreme_move_flags.append(flag)
+        report.warnings.append(f"Extreme move flag: {flag}")
 
     clean = clean.sort_values(["date", "ticker"]).reset_index(drop=True)
     report.rows_out = len(clean)

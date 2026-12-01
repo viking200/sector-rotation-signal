@@ -1,4 +1,4 @@
-import { sectorColors } from "./constants";
+import { sectorColors, tickerToSector } from "./constants";
 
 // Shared chart color palette for sectors
 export const CHART_COLORS = [
@@ -27,8 +27,9 @@ export const chartTheme = {
   fontFamily: "var(--font-inter), system-ui, sans-serif",
 } as const;
 
-export function getSectorColor(sector: string): string {
-  return sectorColors[sector] || CHART_COLORS[0];
+export function getSectorColor(sectorOrTicker: string): string {
+  const sectorName = tickerToSector[sectorOrTicker] || sectorOrTicker;
+  return sectorColors[sectorName] || CHART_COLORS[0];
 }
 
 export function getRegimeChartColor(regime: string): string {

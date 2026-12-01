@@ -73,6 +73,12 @@ export const sectorAbbreviations: Record<string, string> = {
   "Communication Services": "XLC",
 };
 
+export const tickerToSector: Record<string, string> = Object.fromEntries(
+  Object.entries(sectorAbbreviations).map(([sector, ticker]) => [ticker, sector])
+);
+
+export const SECTOR_TICKERS = Object.keys(tickerToSector);
+
 export const regimeColors: Record<string, string> = {
   "risk-on": "hsl(160, 60%, 45%)",
   "rotation": "hsl(45, 90%, 55%)",

@@ -8,10 +8,10 @@ version = "0.1.0"
 description = "Data ingestion, validation, and analytical storage pipeline for Sector Rotation Signals."
 requires-python = ">=3.11"
 dependencies = [
-    "yfinance>=0.2.50",
+    "yfinance==1.8.0",
     "pandas>=2.2.0",
     "pyarrow>=18.0.0",
-    "duckdb>=1.1.0",
+    "duckdb==2.0.1",
 ]
 
 [project.optional-dependencies]

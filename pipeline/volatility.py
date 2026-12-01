@@ -1,4 +1,4 @@
-"""Rolling realized volatility, SPY-relative volatility, and ^VIX spread metrics."""
+"""Rolling 10d/20d realized volatility, volVsSpy ratio, and VIX - realized spread."""
 
 from __future__ import annotations
 
@@ -17,57 +17,63 @@ from pipeline.config import (
 
 
 def compute_and_store_volatility(conn: duckdb.DuckDBPyConnection) -> int:
-    """Compute 10d/20d realized vol, SPY-relative vol, and VIX spread into DuckDB."""
-    df = conn.execute(
+    """Compute realized_vol_10d, realized_vol_20d, vol_vs_spy, vix, vol_spread."""
+    etf_df = conn.execute(
         """
-        SELECT date, ticker, close, adj_close
-        FROM raw_ohlcv
+        SELECT date, ticker, adj_close
+        FROM silver_etf_ohlcv
         ORDER BY ticker, date
         """
     ).fetchdf()
 
-    if df.empty:
+    vix_df = conn.execute(
+        """
+        SELECT date, close AS vix
+        FROM silver_index_prices
+        WHERE ticker = ?
+        ORDER BY date
+        """,
+        [VOLATILITY_INDEX_TICKER],
+    ).fetchdf()
+
+    if etf_df.empty:
         return 0
 
-    df["date"] = pd.to_datetime(df["date"]).dt.date
-    df = df.sort_values(["ticker", "date"])
+    etf_df["date"] = pd.to_datetime(etf_df["date"]).dt.date
+    etf_df = etf_df.sort_values(["ticker", "date"])
 
-    # Compute daily log returns per ticker from adj_close
-    df["log_ret"] = df.groupby("ticker")["adj_close"].transform(
+    etf_df["log_ret"] = etf_df.groupby("ticker")["adj_close"].transform(
         lambda s: np.log(s / s.shift(1))
     )
 
     ann_factor = math.sqrt(TRADING_DAYS_PER_YEAR) * 100.0
-    df["realized_vol_10d"] = df.groupby("ticker")["log_ret"].transform(
+    etf_df["realized_vol_10d"] = etf_df.groupby("ticker")["log_ret"].transform(
         lambda s: s.rolling(10).std() * ann_factor
     )
-    df["realized_vol_20d"] = df.groupby("ticker")["log_ret"].transform(
+    etf_df["realized_vol_20d"] = etf_df.groupby("ticker")["log_ret"].transform(
         lambda s: s.rolling(20).std() * ann_factor
     )
 
-    # Extract SPY 20d realized vol and ^VIX close by date
     spy_vol = (
-        df[df["ticker"] == BENCHMARK_TICKER][["date", "realized_vol_20d"]]
+        etf_df[etf_df["ticker"] == BENCHMARK_TICKER][["date", "realized_vol_20d"]]
         .rename(columns={"realized_vol_20d": "spy_realized_vol_20d"})
     )
-    vix = (
-        df[df["ticker"] == VOLATILITY_INDEX_TICKER][["date", "close"]]
-        .rename(columns={"close": "vix_close"})
-    )
 
-    sectors = df[df["ticker"].isin(SECTOR_ETFS.keys())][
+    if not vix_df.empty:
+        vix_df["date"] = pd.to_datetime(vix_df["date"]).dt.date
+
+    sectors = etf_df[etf_df["ticker"].isin(SECTOR_ETFS.keys())][
         ["date", "ticker", "realized_vol_10d", "realized_vol_20d"]
     ].copy()
 
     sectors = sectors.merge(spy_vol, on="date", how="left")
-    sectors = sectors.merge(vix, on="date", how="left")
+    if not vix_df.empty:
+        sectors = sectors.merge(vix_df, on="date", how="left")
+    else:
+        sectors["vix"] = pd.NA
 
-    sectors["rel_vol_to_spy"] = (
-        sectors["realized_vol_20d"] / sectors["spy_realized_vol_20d"]
-    )
-    sectors["vol_spread_vix"] = (
-        sectors["vix_close"] - sectors["realized_vol_20d"]
-    )
+    sectors["vol_vs_spy"] = sectors["realized_vol_20d"] / sectors["spy_realized_vol_20d"]
+    sectors["vol_spread"] = sectors["vix"] - sectors["realized_vol_20d"]
 
     metrics = sectors.dropna(subset=["realized_vol_20d"]).copy()
     if metrics.empty:
@@ -83,9 +89,9 @@ def compute_and_store_volatility(conn: duckdb.DuckDBPyConnection) -> int:
             CAST(realized_vol_10d AS DOUBLE),
             CAST(realized_vol_20d AS DOUBLE),
             CAST(spy_realized_vol_20d AS DOUBLE),
-            CAST(rel_vol_to_spy AS DOUBLE),
-            CAST(vix_close AS DOUBLE),
-            CAST(vol_spread_vix AS DOUBLE),
+            CAST(vol_vs_spy AS DOUBLE),
+            CAST(vix AS DOUBLE),
+            CAST(vol_spread AS DOUBLE),
             CURRENT_TIMESTAMP
         FROM incoming_vol_metrics
         """

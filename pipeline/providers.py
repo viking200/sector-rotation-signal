@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timezone
 from typing import Protocol, runtime_checkable
 
 import pandas as pd
 import yfinance as yf
+
+from pipeline.config import VOLATILITY_INDEX_TICKER
 
 logger = logging.getLogger(__name__)
 
@@ -19,20 +22,24 @@ NORMALIZED_COLUMNS = [
     "close",
     "adj_close",
     "volume",
+    "source",
+    "ingested_at",
 ]
 
 
 @runtime_checkable
 class PriceProvider(Protocol):
-    """Abstract interface for fetching daily OHLCV market data."""
+    """Abstract interface for fetching daily EOD OHLCV market data."""
+
+    source_name: str
 
     def fetch_prices(
         self, tickers: list[str], start: str, end: str
     ) -> pd.DataFrame:
-        """Fetch daily OHLCV data for tickers in [start, end).
+        """Fetch daily EOD OHLCV data for tickers in [start, end).
 
         Returns a DataFrame with columns:
-        date, ticker, open, high, low, close, adj_close, volume
+        date, ticker, open, high, low, close, adj_close, volume, source, ingested_at
         """
         ...
 
@@ -40,10 +47,13 @@ class PriceProvider(Protocol):
 class YFinanceProvider:
     """Daily EOD market data provider backed by Yahoo Finance (yfinance)."""
 
+    source_name = "yfinance"
+
     def fetch_prices(
         self, tickers: list[str], start: str, end: str
     ) -> pd.DataFrame:
         frames: list[pd.DataFrame] = []
+        ingested_at = datetime.now(timezone.utc).replace(tzinfo=None)
 
         for ticker in tickers:
             logger.info("Fetching %s from %s to %s via yfinance", ticker, start, end)
@@ -61,7 +71,7 @@ class YFinanceProvider:
                 logger.warning("No data returned for %s", ticker)
                 continue
 
-            # Flatten MultiIndex columns if present (yfinance >= 0.2.40)
+            # Flatten MultiIndex columns if present
             if isinstance(df.columns, pd.MultiIndex):
                 df.columns = df.columns.get_level_values(0)
 
@@ -82,7 +92,14 @@ class YFinanceProvider:
             if "adj_close" not in df.columns:
                 df["adj_close"] = df["close"]
 
+            # ^VIX carries no meaningful volume; normalize 0/missing to pandas Int64 <NA>
+            df["volume"] = pd.to_numeric(df["volume"], errors="coerce").astype("Int64")
+            if ticker == VOLATILITY_INDEX_TICKER:
+                df["volume"] = pd.NA
+
             df["date"] = pd.to_datetime(df["date"]).dt.date
+            df["source"] = self.source_name
+            df["ingested_at"] = ingested_at
             frames.append(df[NORMALIZED_COLUMNS])
 
         if not frames:

@@ -14,28 +14,29 @@ export function ExampleSignal() {
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Example Signal Visualization
           </h2>
-          <p className="mt-2 max-w-3xl text-muted-foreground">
-            A simplified example of the type of multi-factor signal the system
-            aims to produce — showing how relative strength, volatility, and
-            volume ratio might move in relation to regime changes.
-          </p>
-        </div>
+            <p className="mt-2 max-w-3xl text-muted-foreground">
+              A simplified example of the type of multi-factor signal the system
+              aims to produce — showing how relative strength ratio, 20-day
+              realized volatility, and volume ratio might move in relation to
+              regime changes.
+            </p>
+          </div>
 
-        <Card className="bg-card/50">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base font-medium">
-              Multi-Factor Signal — Sample Demonstration
-            </CardTitle>
-            <SampleDataBadge compact />
-          </CardHeader>
-          <CardContent>
-            <LineChart
-              data={sampleHomeSignalData}
-              dataKeys={[
-                { key: "relativeStrength", color: "hsl(199, 89%, 48%)", name: "Relative Strength", yAxisId: "left" },
-                { key: "volumeRatio", color: "hsl(160, 60%, 45%)", name: "Volume Ratio", yAxisId: "left" },
-                { key: "volatility", color: "hsl(0, 72%, 51%)", name: "Volatility (%)", yAxisId: "right" },
-              ]}
+          <Card className="bg-card/50">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base font-medium">
+                Multi-Factor Signal — Sample Demonstration
+              </CardTitle>
+              <SampleDataBadge compact />
+            </CardHeader>
+            <CardContent>
+              <LineChart
+                data={sampleHomeSignalData}
+                dataKeys={[
+                  { key: "rsRatio", color: "hsl(199, 89%, 48%)", name: "RS Ratio (vs SPY)", yAxisId: "left" },
+                  { key: "volumeRatio", color: "hsl(160, 60%, 45%)", name: "Volume Ratio", yAxisId: "left" },
+                  { key: "realizedVol20d", color: "hsl(0, 72%, 51%)", name: "20d Realized Vol (%)", yAxisId: "right" },
+                ]}
               height={350}
               showLegend
               yAxisFormatter={(v) => v.toFixed(2)}

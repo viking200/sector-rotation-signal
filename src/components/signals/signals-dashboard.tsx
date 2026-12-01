@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SampleDataBadge } from "@/components/charts/sample-data-badge";
 import { LineChart } from "@/components/charts/line-chart";
 import { useDataService } from "@/hooks/use-data-service";
-import { regimeColors, regimeLabels, sectorAbbreviations } from "@/lib/constants";
+import { regimeColors, regimeLabels, tickerToSector } from "@/lib/constants";
 import { formatDate, formatPercent } from "@/lib/utils";
 import type {
   MarketRegime,
@@ -311,13 +311,19 @@ export function SignalsDashboard() {
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-medium">
-                          {signal.fromSector}
+                          {tickerToSector[signal.fromTicker] || signal.fromTicker}{" "}
+                          <span className="text-xs font-mono text-muted-foreground">
+                            ({signal.fromTicker})
+                          </span>
                         </span>
                         <span className="text-xs text-muted-foreground">
                           →
                         </span>
                         <span className="text-sm font-medium">
-                          {signal.toSector}
+                          {tickerToSector[signal.toTicker] || signal.toTicker}{" "}
+                          <span className="text-xs font-mono text-muted-foreground">
+                            ({signal.toTicker})
+                          </span>
                         </span>
                       </div>
                       <span className="text-xs text-muted-foreground">
@@ -463,14 +469,15 @@ export function SignalsDashboard() {
                         <p className="text-sm text-muted-foreground">
                           {event.description}
                         </p>
-                        {event.sectors.length > 0 && (
+                        {event.tickers.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-2">
-                            {event.sectors.map((s) => (
+                            {event.tickers.map((ticker) => (
                               <span
-                                key={s}
+                                key={ticker}
+                                title={tickerToSector[ticker]}
                                 className="text-[10px] font-mono bg-accent px-1.5 py-0.5 rounded"
                               >
-                                {sectorAbbreviations[s] || s}
+                                {ticker}
                               </span>
                             ))}
                           </div>

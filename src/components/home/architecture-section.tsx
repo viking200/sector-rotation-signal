@@ -41,9 +41,9 @@ const layers = [
   {
     icon: Globe,
     title: "Data Ingestion",
-    tech: "Market Data API (planned)",
-    description: "Scheduled ingestion of sector ETF price, volume, and options data",
-    status: "Planned",
+    tech: "PriceProvider / yfinance",
+    description: "Daily EOD ingestion of sector ETF OHLCV, SPY benchmark, and ^VIX",
+    status: "In Progress",
   },
   {
     icon: BarChart3,

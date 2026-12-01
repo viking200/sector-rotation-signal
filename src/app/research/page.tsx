@@ -58,9 +58,9 @@ const sections = [
     title: "Volume Divergence",
     badge: "Under Investigation",
     content: [
-      "Trading volume reflects the intensity of market participation and conviction behind price movements. Volume divergence occurs when trading activity in certain sectors deviates significantly from historical norms or from the overall market trend.",
-      "The hypothesis under investigation is that significant increases in volume in defensive sectors, concurrent with decreases in cyclical sectors, may precede broader market corrections. This is based on the reasoning that institutional investors may begin reallocating capital before their actions are fully reflected in price movements.",
-      "The system will calculate sector-level volume ratios (current volume relative to moving averages), identify statistically anomalous volume events, and test whether cross-sector volume divergence patterns carry forward-looking information about regime changes.",
+      "Trading volume reflects the intensity of market participation and conviction behind price movements. Volume divergence occurs when trading activity in certain sectors deviates significantly from its prior 20-day norm.",
+      "The hypothesis under investigation is that statistically unusual volume (|volumeZScore| ≥ 2.0) in defensive sectors, concurrent with shifts in cyclical sectors, may precede broader market corrections. This is based on the reasoning that institutional investors may begin reallocating capital before their actions are fully reflected in price movements.",
+      "The system will calculate sector-level volume ratios and rolling 20-day volume z-scores (excluding the current day to avoid look-ahead contamination), identify statistically anomalous volume events, and test whether cross-sector volume divergence carries forward-looking information.",
     ],
   },
   {
@@ -69,9 +69,9 @@ const sections = [
     title: "Volatility Divergence",
     badge: "Under Investigation",
     content: [
-      "Volatility divergence refers to the differential behavior of realized and implied volatility across sectors. When volatility in cyclical sectors rises while defensive sector volatility remains stable or declines, it may suggest growing uncertainty about the sustainability of the current market regime.",
-      "Implied volatility, derived from options pricing, reflects market expectations about future price movements. The spread between implied and realized volatility (the \"volatility risk premium\") may widen in sectors where participants anticipate increasing stress.",
-      "This project will test whether cross-sector volatility divergence, combined with volume signals, can provide a more robust indicator of impending regime changes than either signal in isolation.",
+      "Volatility divergence examines the behavior of 10-day and 20-day sector realized volatility relative to both the S&P 500 benchmark (volVsSpy) and broad market expectations reflected by ^VIX.",
+      "Comparing sector realized volatility against market-level ^VIX gives the VIX − realized volatility spread (vix − sectorRealizedVol). When cyclical sector volatility surges faster than broad VIX or defensive sectors, this spread compresses or turns negative, signaling rising sector-level stress.",
+      "This project will test whether cross-sector volatility divergence (realized vol, volVsSpy, and the VIX − realized volatility spread), combined with volume z-scores, provides a more robust indicator of impending regime changes than either signal in isolation.",
     ],
   },
 ];
@@ -102,7 +102,7 @@ const regimes = [
 const hypotheses = [
   "Sector rotation patterns, measured through relative strength changes across GICS sectors, may exhibit detectable patterns prior to broad market corrections.",
   "Volume divergence between cyclical and defensive sectors may serve as an early indicator of changing market regimes.",
-  "Volatility divergence across sectors, particularly the differential behavior of implied versus realized volatility, may provide complementary information to volume-based signals.",
+  "Volatility divergence across sectors — measured via realized volatility relative to SPY (volVsSpy) and the VIX − realized volatility spread — may provide complementary information to volume-based signals.",
   "Combined volume and volatility divergence signals may offer improved detection capability compared to either signal category alone.",
 ];
 
