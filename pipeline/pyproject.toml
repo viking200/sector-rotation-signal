@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sector-rotation-pipeline"
+version = "0.1.0"
+description = "Data ingestion, validation, and analytical storage pipeline for Sector Rotation Signals."
+requires-python = ">=3.11"
+dependencies = [
+    "yfinance>=0.2.50",
+    "pandas>=2.2.0",
+    "pyarrow>=18.0.0",
+    "duckdb>=1.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools]
+packages = ["pipeline"]
+
+[tool.setuptools.package-dir]
+pipeline = "."
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".."]

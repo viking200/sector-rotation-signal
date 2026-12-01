@@ -4,8 +4,8 @@
 
 A Data Engineering & Quantitative Research project investigating whether cross-sector capital rotation—measured through relative strength, trading volume anomalies, and implied-vs.-realized volatility spreads across the 11 U.S. GICS sector SPDR ETFs—exhibits detectable patterns prior to broader market corrections.
 
-> **Current Status — Phase 1 (Presentation & Research Prototype):**
-> All dashboards and charts currently run on synthetic demonstration data via a decoupled [`DataService`](src/data/types.ts) interface. No live market data or backend pipeline is connected yet, and nothing in this project constitutes investment advice.
+> **Current Status — Phase 1 Complete / Phase 2 In Progress:**
+> The Next.js presentation layer (Phase 1) is complete and runs on synthetic demonstration data via [`DataService`](src/data/types.ts). Phase 2 (Python ingestion & local DuckDB/Parquet storage) is currently being built inside [`pipeline/`](pipeline/). Nothing in this project constitutes investment advice.
 
 ---
 
@@ -27,8 +27,8 @@ The system is designed in four phases with a strict boundary between presentatio
 
 | Phase | Layer | Stack | Status |
 | :--- | :--- | :--- | :--- |
-| **Phase 1** | Website & Presentation | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Recharts | In Progress |
-| **Phase 2** | Ingestion & Storage | Python, Parquet, DuckDB, Market Data APIs (Yahoo Finance / Alpha Vantage / CBOE) | Planned |
+| **Phase 1** | Website & Presentation | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Recharts | Complete |
+| **Phase 2** | Ingestion & Storage | Python 3.13, `yfinance` (via `PriceProvider`), Parquet, DuckDB | In Progress |
 | **Phase 3** | Feature Engineering | Python, pandas (rolling RS, volume divergence, volatility spreads, rotation score) | Planned |
 | **Phase 4** | Detection, Back-testing & API | FastAPI (Pydantic), historical evaluation, `ApiDataService` integration | Planned |
 
@@ -51,7 +51,14 @@ Because all UI data flows through `createDataService()` in [`src/data/data-servi
 
 ### Prerequisites
 
-- **Node.js** (LTS) and **npm**
+- **Node.js** (LTS) and **npm** (Frontend)
+- **Python 3.11+** (Data Pipeline in `pipeline/`)
+
+### Data Sources (Phase 2)
+
+- **Daily EOD Prices & Volume:** Sourced via a swappable `PriceProvider` interface (`fetch_prices(tickers, start, end)`), initially backed by `yfinance` for the 11 GICS sector SPDR ETFs (`XLK`–`XLC`), `SPY` (benchmark), and `^VIX` (market volatility index). Designed to swap in Tiingo or Alpha Vantage without changing downstream code.
+- **Volatility Metrics:** Combines `^VIX` with 10-day and 20-day rolling realized volatility per sector ETF and each sector's volatility relative to `SPY`.
+- **Local Caching:** Raw snapshots are archived as portable **Parquet** files (`data/raw/`), while **DuckDB** (`data/market.duckdb`) serves as the working analytical store using idempotent `INSERT OR REPLACE` upserts.
 
 ### Commands
 
