@@ -2,27 +2,28 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useRef } from "react";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
 
-  const timer = useRef<number>();
-
   const toggle = () => {
+    const next = resolvedTheme === "dark" ? "light" : "dark";
     const root = document.documentElement;
+
+    // Apply the theme and force a style recalculation while transitions are
+    // off, all in this tick, so nothing is left to fade in a later frame.
     root.dataset.themeSwitching = "";
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
-    // Hold long enough for the new theme to paint before transitions return.
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(
-      () => delete root.dataset.themeSwitching,
-      100
-    );
+    root.classList.remove("light", "dark");
+    root.classList.add(next);
+    root.style.colorScheme = next;
+    void document.body.offsetHeight;
+    delete root.dataset.themeSwitching;
+
+    setTheme(next); // persists the choice
   };
 
   // Icons switch through CSS, so server and client markup always match. The
-  // short fade is an animation, so the transition block above leaves it alone.
+  // short fade is an animation, which the transition block does not affect.
   return (
     <button
       type="button"
