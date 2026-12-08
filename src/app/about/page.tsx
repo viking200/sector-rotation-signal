@@ -28,7 +28,6 @@ const techStack = [
   { category: "Data Pipeline", items: ["Python 3.13", "pandas", "DuckDB", "Parquet", "pytest"] },
   { category: "API", items: ["FastAPI", "Pydantic", "REST API"] },
   { category: "Data Sources", items: ["yfinance (PriceProvider)", "^VIX Index", "Tiingo / Alpha Vantage (swappable)"] },
-  { category: "Reporting (Planned)", items: ["Interactive dashboards"] },
   { category: "Infrastructure (Planned)", items: ["Vercel (frontend)", "Docker", "Scheduled tasks"] },
 ];
 

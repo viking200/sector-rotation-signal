@@ -4,7 +4,6 @@ import {
   Globe,
   Database,
   Cpu,
-  BarChart3,
   Server,
   Layout,
 } from "lucide-react";
@@ -45,13 +44,6 @@ const layers = [
     description: "Daily EOD ingestion of sector ETF OHLCV, SPY benchmark, and ^VIX",
     status: "Completed",
   },
-  {
-    icon: BarChart3,
-    title: "Reporting",
-    tech: "Power BI (planned)",
-    description: "Additional reporting and visualization capabilities",
-    status: "Planned",
-  },
 ];
 
 export function ArchitectureSection() {
@@ -64,7 +56,7 @@ export function ArchitectureSection() {
           </h2>
           <p className="mt-2 max-w-3xl text-muted-foreground">
             The system was built in phases: ingestion and storage, analytics, an
-            API, and this website. Additional reporting is still planned.
+            API, and this website.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
