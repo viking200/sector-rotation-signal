@@ -28,7 +28,7 @@ const techStack = [
   { category: "Data Pipeline", items: ["Python 3.13", "pandas", "DuckDB", "Parquet", "pytest"] },
   { category: "API", items: ["FastAPI", "Pydantic", "REST API"] },
   { category: "Data Sources", items: ["yfinance (PriceProvider)", "^VIX Index", "Tiingo / Alpha Vantage (swappable)"] },
-  { category: "Reporting (Planned)", items: ["Power BI", "Interactive dashboards"] },
+  { category: "Reporting (Planned)", items: ["Interactive dashboards"] },
   { category: "Infrastructure (Planned)", items: ["Vercel (frontend)", "Docker", "Scheduled tasks"] },
 ];
 
@@ -88,7 +88,7 @@ export default function AboutPage() {
       />
 
       {/* ─── Motivation ──────────────────────────────────── */}
-      <Section id="motivation">
+      <Section className="py-6 sm:py-8" id="motivation">
         <div className="flex items-start gap-3 mb-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 shrink-0">
             <Lightbulb className="h-5 w-5 text-primary" />
@@ -114,7 +114,7 @@ export default function AboutPage() {
       </Section>
 
       {/* ─── Project Objective ───────────────────────────── */}
-      <Section id="objective">
+      <Section className="py-6 sm:py-8" id="objective">
         <div className="flex items-start gap-3 mb-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 shrink-0">
             <Target className="h-5 w-5 text-primary" />
@@ -155,7 +155,7 @@ export default function AboutPage() {
       </Section>
 
       {/* ─── Data Engineering Focus ──────────────────────── */}
-      <Section id="engineering">
+      <Section className="py-6 sm:py-8" id="engineering">
         <div className="flex items-start gap-3 mb-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 shrink-0">
             <Database className="h-5 w-5 text-primary" />
@@ -188,20 +188,20 @@ export default function AboutPage() {
       </Section>
 
       {/* ─── Technology Stack ────────────────────────────── */}
-      <Section id="technology">
+      <Section className="py-6 sm:py-8" id="technology">
         <div className="flex items-start gap-3 mb-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 shrink-0">
             <Code2 className="h-5 w-5 text-primary" />
           </div>
           <h2 className="text-xl font-bold">Technology Stack</h2>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 pl-[52px]">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 pl-[52px]">
           {techStack.map((group, i) => (
             <Card key={i} className="bg-card">
-              <CardHeader className="pb-2">
+              <CardHeader className="p-4 pb-2">
                 <CardTitle className="text-sm">{group.category}</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-4 pt-0">
                 <div className="flex flex-wrap gap-1.5">
                   {group.items.map((item, j) => (
                     <span
@@ -219,16 +219,16 @@ export default function AboutPage() {
       </Section>
 
       {/* ─── Current Status ──────────────────────────────── */}
-      <Section id="status">
+      <Section className="py-6 sm:py-8" id="status">
         <div className="flex items-start gap-3 mb-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 shrink-0">
             <Layers className="h-5 w-5 text-primary" />
           </div>
           <h2 className="text-xl font-bold">Current Project Status</h2>
         </div>
-        <div className="space-y-3 pl-[52px]">
+        <div className="grid gap-2 md:grid-cols-2 pl-[52px]">
           {projectStatus.phases.map((phase, i) => (
-            <div key={i} className="flex items-center gap-3">
+            <div key={i} className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2">
               {phase.status === "completed" ? (
                 <CheckCircle2 className="h-5 w-5 text-positive shrink-0" />
               ) : phase.status === "in-progress" ? (
@@ -253,7 +253,7 @@ export default function AboutPage() {
                     ? "default"
                     : "secondary"
                 }
-                className="text-[10px]"
+                className="ml-auto shrink-0 text-[10px]"
               >
                 {phase.status === "in-progress" ? "In Progress" : phase.status === "completed" ? "Complete" : "Planned"}
               </Badge>
@@ -263,12 +263,12 @@ export default function AboutPage() {
       </Section>
 
       {/* ─── Roadmap ─────────────────────────────────────── */}
-      <Section id="roadmap">
-        <h2 className="text-xl font-bold mb-6">Development Roadmap</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <Section className="py-6 sm:py-8" id="roadmap">
+        <h2 className="text-xl font-bold mb-4">Development Roadmap</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
           {roadmap.map((phase, i) => (
             <Card key={i} className="bg-card">
-              <CardHeader className="pb-2">
+              <CardHeader className="p-4 pb-2">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-sm">
                     <span className="text-primary/50 font-mono mr-2">{phase.phase}</span>
@@ -282,7 +282,7 @@ export default function AboutPage() {
                   </Badge>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-4 pt-0">
                 <ul className="space-y-1.5">
                   {phase.items.map((item, j) => (
                     <li key={j} className="flex items-start gap-2 text-xs text-muted-foreground">
