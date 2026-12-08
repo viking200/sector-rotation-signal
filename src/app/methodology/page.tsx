@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Section } from "@/components/layout/section";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Disclosure } from "@/components/ui/disclosure";
 import {
   Database,
   ShieldCheck,
@@ -11,7 +12,6 @@ import {
   RefreshCw,
   BarChart3,
   History,
-  ArrowDown,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -155,6 +155,42 @@ const pipelineSteps = [
   },
 ];
 
+// Fixed values mirrored from pipeline/{features,rotation,regimes,evaluate}.py
+const summaryCards = [
+  {
+    icon: Database,
+    stage: "Data pipeline",
+    steps: "Stages 01–03",
+    figures: ["Daily EOD"],
+    detail:
+      "Sector ETFs, SPY, and ^VIX through a PriceProvider into Bronze Parquet and DuckDB, then validated Silver tables.",
+  },
+  {
+    icon: RefreshCw,
+    stage: "Features & rotation",
+    steps: "Stages 04–05",
+    figures: ["63 bars", "30 points"],
+    detail:
+      "63-bar relative strength lookback. A rotation needs a loser and a gainer to each move at least 30 rank points over 10 bars.",
+  },
+  {
+    icon: BarChart3,
+    stage: "Regime rules",
+    steps: "Stage 06",
+    figures: ["VIX 20", "VIX 30"],
+    detail:
+      "With SPY below its 50-day average, VIX 30 or higher is crisis. VIX 20 or higher, or defensives outranking cyclicals, is risk-off.",
+  },
+  {
+    icon: History,
+    stage: "Hindsight evaluation",
+    steps: "Stage 07",
+    figures: ["H = 40", "−5%"],
+    detail:
+      "Signals are matched within 40 trading days before SPY first closes 5% below its high.",
+  },
+];
+
 export default function MethodologyPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
@@ -164,111 +200,113 @@ export default function MethodologyPage() {
         badge="Implemented"
       />
 
-      <Section>
-        <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl mb-10">
+      <Section className="py-6 sm:py-8">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {summaryCards.map((card) => (
+            <Card key={card.stage}>
+              <CardContent className="pt-5">
+                <div className="flex items-center gap-2 mb-3">
+                  <card.icon className="h-4 w-4 text-primary" />
+                  <h2 className="text-sm font-semibold">{card.stage}</h2>
+                </div>
+                <p className="flex flex-wrap gap-x-3 font-mono text-xl font-bold text-primary-strong">
+                  {card.figures.map((figure) => (
+                    <span key={figure} className="whitespace-nowrap">
+                      {figure}
+                    </span>
+                  ))}
+                </p>
+                <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+                  {card.detail}
+                </p>
+                <p className="mt-3 text-[11px] text-muted-foreground/80">
+                  {card.steps}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        <p className="mt-4 text-sm text-muted-foreground leading-relaxed max-w-3xl">
           Each stage below is a processing step that turns raw market data into
           rotation signals and regime classifications, implemented with Python,
           DuckDB, and Parquet. Windows and thresholds were fixed in advance and
-          are not tuned against results.
+          are not tuned against results. In live-data mode, a read-only FastAPI
+          layer computes results from the Silver tables and serves them to these
+          dashboards.
         </p>
+      </Section>
 
-        {/* Pipeline visualization */}
-        <div className="space-y-4">
+      <Section className="py-6 sm:py-8">
+        <h2 className="text-xl font-bold mb-4">Pipeline Stages</h2>
+        <div className="space-y-2">
           {pipelineSteps.map((step, i) => (
-            <div key={i}>
-              {/* Step card */}
-              <Card className="bg-card">
-                <CardContent className="pt-6">
-                  <div className="flex flex-col lg:flex-row lg:gap-8">
-                    {/* Left: Header */}
-                    <div className="flex items-start gap-3 mb-4 lg:mb-0 lg:w-1/3 lg:shrink-0">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 shrink-0">
-                        <step.icon className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono text-primary/50">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <h3 className="font-semibold">{step.title}</h3>
-                        </div>
-                        <Badge variant="secondary" className="text-[10px] mt-1">
-                          {step.status}
-                        </Badge>
-                        <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                          {step.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Right: I/O detail */}
-                    <div className="grid gap-4 sm:grid-cols-3 lg:flex-1">
-                      <div>
+            <Card key={step.title}>
+              <Disclosure
+                summaryClassName="px-4 py-3"
+                summary={
+                  <span className="flex flex-1 items-center gap-3">
+                    <step.icon className="h-4 w-4 shrink-0 text-primary" />
+                    <span className="text-xs font-mono text-muted-foreground">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="text-sm font-semibold">{step.title}</h3>
+                    <Badge variant="secondary" className="ml-auto text-[10px]">
+                      {step.status}
+                    </Badge>
+                  </span>
+                }
+              >
+                <div className="border-t border-border px-4 py-4">
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-4 max-w-3xl">
+                    {step.description}
+                  </p>
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    {(
+                      [
+                        ["Inputs", step.inputs],
+                        ["Processing", step.processing],
+                        ["Outputs", step.outputs],
+                      ] as const
+                    ).map(([label, items]) => (
+                      <div key={label}>
                         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80 mb-2">
-                          Inputs
+                          {label}
                         </h4>
                         <ul className="space-y-1">
-                          {step.inputs.map((input, j) => (
-                            <li key={j} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                              <span className="text-primary/40 mt-1">›</span>
-                              {input}
+                          {items.map((item) => (
+                            <li key={item} className="text-xs text-muted-foreground flex items-start gap-1.5">
+                              <span className="text-primary/40">›</span>
+                              {item}
                             </li>
                           ))}
                         </ul>
                       </div>
-                      <div>
-                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80 mb-2">
-                          Processing
-                        </h4>
-                        <ul className="space-y-1">
-                          {step.processing.map((proc, j) => (
-                            <li key={j} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                              <span className="text-primary/40 mt-1">›</span>
-                              {proc}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80 mb-2">
-                          Outputs
-                        </h4>
-                        <ul className="space-y-1">
-                          {step.outputs.map((output, j) => (
-                            <li key={j} className="text-xs text-muted-foreground flex items-start gap-1.5">
-                              <span className="text-primary/40 mt-1">›</span>
-                              {output}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
+                    ))}
                   </div>
-                </CardContent>
-              </Card>
-
-              {/* Arrow connector */}
-              {i < pipelineSteps.length - 1 && (
-                <div className="flex justify-center py-2">
-                  <ArrowDown className="h-5 w-5 text-muted-foreground/20" />
                 </div>
-              )}
-            </div>
+              </Disclosure>
+            </Card>
           ))}
         </div>
       </Section>
 
-      <Section>
+      <Section className="py-6 sm:py-8">
         <h2 className="text-xl font-bold mb-4">Reading the Results</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {caveats.map((caveat) => (
-            <Card key={caveat.title} className="bg-card">
-              <CardContent className="pt-5">
-                <h3 className="text-sm font-semibold mb-2">{caveat.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+        <div className="space-y-2">
+          {caveats.map((caveat, i) => (
+            <Card key={caveat.title}>
+              {/* The headline caveat stays open */}
+              <Disclosure
+                defaultOpen={i === 0}
+                summaryClassName="px-4 py-3"
+                summary={
+                  <h3 className="text-sm font-semibold">{caveat.title}</h3>
+                }
+              >
+                <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground leading-relaxed">
                   {caveat.text}
                 </p>
-              </CardContent>
+              </Disclosure>
             </Card>
           ))}
         </div>

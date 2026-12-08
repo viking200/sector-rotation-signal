@@ -96,17 +96,6 @@
   }
 }
 
-/* Set by the theme toggle only while the theme is switching. */
-@media (prefers-reduced-motion: no-preference) {
-  html.theme-transition *,
-  html.theme-transition *::before,
-  html.theme-transition *::after {
-    transition-property: background-color, border-color, color, fill, stroke !important;
-    transition-duration: 150ms !important;
-    transition-delay: 0s !important;
-  }
-}
-
 @layer base {
   * {
     @apply border-border;
@@ -135,6 +124,13 @@
   ::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--muted-foreground) / 0.5);
   }
+}
+
+/* Set by the theme toggle so a theme switch repaints in one step. */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
 }
 
 @layer utilities {

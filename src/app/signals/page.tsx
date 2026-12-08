@@ -19,7 +19,7 @@ export default function SignalsPage() {
         badge={IS_LIVE_DATA ? "End-of-Day Data" : "Sample Data"}
       />
 
-      <Section>
+      <Section className="py-6 sm:py-6">
         <SignalsDashboard />
       </Section>
     </div>
