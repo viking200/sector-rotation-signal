@@ -52,3 +52,5 @@ __pycache__/
 *.duckdb
 *.duckdb.wal
 *.parquet
+# local evaluation output (derived from market data)
+pipeline/phase3_eval_snapshot.txt
