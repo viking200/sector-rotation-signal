@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "pipeline\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "pipeline.api:app", "--port", "8000"],
+      "port": 8000
+    },
+    {
+      "name": "web-api",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set NEXT_PUBLIC_DATA_SOURCE=api&& npm run dev -- --port 3000"],
+      "port": 3000
+    },
+    {
+      "name": "web-sample",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "npm run dev -- --port 3001"],
+      "port": 3001
+    }
+  ]
+}

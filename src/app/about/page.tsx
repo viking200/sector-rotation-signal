@@ -25,8 +25,8 @@ export const metadata: Metadata = {
 
 const techStack = [
   { category: "Frontend", items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "Recharts"] },
-  { category: "Data Pipeline (Phase 2)", items: ["Python 3.13", "pandas", "DuckDB", "Parquet", "pytest"] },
-  { category: "API (Planned)", items: ["FastAPI", "Pydantic", "REST API"] },
+  { category: "Data Pipeline", items: ["Python 3.13", "pandas", "DuckDB", "Parquet", "pytest"] },
+  { category: "API", items: ["FastAPI", "Pydantic", "REST API"] },
   { category: "Data Sources", items: ["yfinance (PriceProvider)", "^VIX Index", "Tiingo / Alpha Vantage (swappable)"] },
   { category: "Reporting (Planned)", items: ["Power BI", "Interactive dashboards"] },
   { category: "Infrastructure (Planned)", items: ["Vercel (frontend)", "Docker", "Scheduled tasks"] },
@@ -47,7 +47,7 @@ const roadmap: { phase: string; title: string; status: "completed" | "in-progres
   {
     phase: "Phase 2",
     title: "Data Pipeline",
-    status: "in-progress" as const,
+    status: "completed" as const,
     items: [
       "Swappable PriceProvider ingestion (yfinance)",
       "Validation checks & pipeline_runs audit log",
@@ -58,7 +58,7 @@ const roadmap: { phase: string; title: string; status: "completed" | "in-progres
   {
     phase: "Phase 3",
     title: "Feature Engineering",
-    status: "planned" as const,
+    status: "completed" as const,
     items: [
       "Relative strength calculations",
       "Volume divergence metrics",
@@ -69,12 +69,12 @@ const roadmap: { phase: string; title: string; status: "completed" | "in-progres
   {
     phase: "Phase 4",
     title: "Analytics & Integration",
-    status: "planned" as const,
+    status: "completed" as const,
     items: [
       "Regime classification engine",
-      "Historical back-testing",
+      "Descriptive historical evaluation",
       "FastAPI serving analytical results",
-      "Frontend integration with live data",
+      "Frontend integration with end-of-day data",
     ],
   },
 ];
@@ -124,8 +124,8 @@ export default function AboutPage() {
         <div className="space-y-4 pl-[52px]">
           <p className="text-sm text-muted-foreground leading-relaxed">
             Build and evaluate a data-driven system that processes sector-level
-            market data through a structured analytical pipeline to test whether
-            volume and volatility divergence between sectors can serve as
+            market data through a structured analytical pipeline to examine
+            whether volume and volatility divergence between sectors can serve as
             indicators of impending market regime changes.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -133,9 +133,10 @@ export default function AboutPage() {
               <CardContent className="pt-4 pb-4">
                 <h3 className="text-sm font-semibold mb-2">Research Deliverable</h3>
                 <p className="text-xs text-muted-foreground">
-                  Documented findings on whether sector rotation signals carry
-                  statistically significant forward-looking information, with
-                  transparent methodology and honest reporting of results.
+                  Descriptive, empirical findings on how sector rotation signals
+                  lined up with past market drawdowns, with transparent
+                  methodology and honest reporting of limitations. No formal
+                  hypothesis testing was performed.
                 </p>
               </CardContent>
             </Card>
@@ -263,7 +264,7 @@ export default function AboutPage() {
 
       {/* ─── Roadmap ─────────────────────────────────────── */}
       <Section id="roadmap">
-        <h2 className="text-xl font-bold mb-6">Future Development Roadmap</h2>
+        <h2 className="text-xl font-bold mb-6">Development Roadmap</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {roadmap.map((phase, i) => (
             <Card key={i} className="bg-card/50">

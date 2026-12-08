@@ -103,15 +103,18 @@ interface ProjectPhase {
 export const projectStatus: { phases: ProjectPhase[] } = {
   phases: [
     { name: "Website & Presentation Layer", status: "completed" },
-    { name: "Data Pipeline Architecture", status: "planned" },
-    { name: "Market Data Integration", status: "planned" },
-    { name: "Feature Engineering", status: "planned" },
-    { name: "Rotation Detection Engine", status: "planned" },
-    { name: "Regime Classification", status: "planned" },
-    { name: "Historical Evaluation", status: "planned" },
-    { name: "Interactive Dashboard", status: "planned" },
+    { name: "Data Pipeline Architecture", status: "completed" },
+    { name: "Market Data Integration", status: "completed" },
+    { name: "Feature Engineering", status: "completed" },
+    { name: "Rotation Detection Engine", status: "completed" },
+    { name: "Regime Classification", status: "completed" },
+    { name: "Historical Evaluation", status: "completed" },
+    { name: "Interactive Dashboard", status: "completed" },
   ],
 };
+
+/** True when the dashboards read from the API instead of sample data. */
+export const IS_LIVE_DATA = process.env.NEXT_PUBLIC_DATA_SOURCE === "api";
 
 export const SAMPLE_DATA_DISCLAIMER =
   "This visualization uses sample data for demonstration purposes only. It does not represent actual market conditions or real analytical results.";

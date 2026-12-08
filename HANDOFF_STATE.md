@@ -5,19 +5,24 @@
 - **Phase 2 — Ingestion & Storage (`pipeline/`) [FROZEN]:** Commits `1e32836`, `69d70a5`. `config.py`, `providers.py` (`PriceProvider` + `YFinanceProvider`, `yfinance==1.8.0`, `auto_adjust=False`), `ingest.py`, `validate.py`, `storage.py` (append-only `bronze_ohlcv` + `data/raw/*.parquet`; idempotent `INSERT OR REPLACE` `silver_etf_ohlcv`, `silver_index_prices`, `volatility_metrics`, `pipeline_runs`), `volatility.py`, and `run.py` pass `pytest pipeline\tests` (4/4) and backfilled `data/market.duckdb` (`2019-01-02` to `2026-12-01`).
 - **Phase 3 — Core Analytical Modules (`pipeline/`):** `features.py`, `rotation.py`, `regimes.py`, `evaluate.py` and their tests (`pipeline/tests/test_{features,rotation,regimes,evaluate}.py`) are approved; `pytest pipeline\tests` passes (100/100). All are pure functions with no persistence or CLI wiring yet.
 
+- **Phase 4 — API & Integration:** `pipeline/schemas.py`, `snapshot.py`, `api.py` (read-only, computes from Silver, cached on `MAX(pipeline_runs.finished_at)`) with `pipeline/tests/test_api.py`; `src/data/api-data-service.ts`, enabled by `NEXT_PUBLIC_DATA_SOURCE=api` with a `/api/*` rewrite in `next.config.js`. Sample data stays the default. Status labels and methodology caveats are updated.
+  - Run the API: `.\pipeline\.venv\Scripts\python.exe -m uvicorn pipeline.api:app --port 8000`
+  - Run both from the Browser pane: `.claude/launch.json` (`api`, `web-api`, `web-sample`).
+
 ## 2. In Progress
-- **UI status labels (deferred to Phase 4; frontend stays frozen):**
-  - `src/lib/constants.ts` (lines 106–107): `Data Pipeline Architecture` and `Market Data Integration` remain `"planned"`.
-  - `src/app/about/page.tsx` (lines 49–50) and `src/app/methodology/page.tsx` (lines 27, 41): remain `"in-progress"` / `"In Progress"`.
-  - `src/components/home/architecture-section.tsx` (lines 38–46): `Storage` is `"Planned"`, `Data Ingestion` is `"In Progress"`.
+- Nothing.
+
 ## 3. Known Issues / Blockers
+- **Dated figures in `src/app/methodology/page.tsx`:** the `caveats` text quotes results through 2026-11-30 (21 of 28, 904 of 1,989). Recheck after any backfill.
+- **No formal hypothesis testing** has been performed; About and Research page copy says so. Keep new copy descriptive.
+- **Not covered:** hosting the API for a deployed site. Starlette warns that `httpx` in `TestClient` is deprecated in favor of `httpx2`.
 - **Drawdown threshold (decided):** minimum `SPY` peak-to-trough drawdown is `-5%`, used only inside `pipeline/evaluate.py`, never in features, signals, or regimes.
 - **Step 3.0 (signed off):** thresholds (`63`, `30`, VIX `20`/`30`, `H=40`) are strictly fixed with zero tuning; `evaluate.py` outputs must be documented as descriptive only; Phase 3 modules are pure functions (DataFrames in, DataFrames out).
 - **Incremental `adj_close` restatement (open, `run.py`/`storage.py` frozen for now):** `pipeline/run.py:59` re-fetches only a 5-day overlap, but a dividend or split restates the whole adjusted history. Older Silver rows keep the old basis, creating a false return at the overlap boundary that feeds returns, `rsRatio`/`rsScore`, and realized volatility. **Plan:** run a fresh backfill after the third-week December 2026 ETF dividends (needs explicit permission at run time), and fix `run.py` in a separate task rather than relying on one-off backfills.
 - **Schema Naming Note:** `src/data/types.ts` (line 99) keeps `SectorRelativeStrength.rsMA` rather than `rsRatioMA`.
 
 ## 4. Immediate Next Step
-The Phase 3 audit is done (2026-12-08): no look-ahead or off-by-one bugs found in `features.py`, `rotation.py`, `regimes.py`, `evaluate.py`. Next, plan Phase 4 (FastAPI + `ApiDataService`) in a fresh session, following section 5.
+Phase 4 is built (2026-12-08). Next is the post-December backfill and `run.py` fix in section 5.5.
 
 ## 5. Phase 4 Contract & Caveats
 Frozen-file boundaries from sections 1 and 3 and `CLAUDE.md` still apply.

@@ -17,14 +17,37 @@ import {
 export const metadata: Metadata = {
   title: "Methodology",
   description:
-    "The planned analytical workflow for detecting sector rotation signals and classifying market regimes.",
+    "The analytical workflow for detecting sector rotation signals and classifying market regimes, with its limitations.",
 };
+
+const caveats = [
+  {
+    title: "Descriptive only",
+    text: "The evaluation covers a small number of past drawdowns. It is not evidence of predictive power.",
+  },
+  {
+    title: "Coincident vs. early warning",
+    text: "Lead time counts trading days before SPY first closed 5% below its high, so a signal can precede that breach yet arrive after the peak. In data through November 30, 2026, 21 of 28 volatility spike hits came after the peak, so that signal reads as coincident rather than early warning.",
+  },
+  {
+    title: "Frequent signals",
+    text: "A signal that fires often is almost certain to appear before any drawdown. Rotation detections preceded every scored drawdown, so high recall and long lead times say little on their own.",
+  },
+  {
+    title: "Days that are never scored",
+    text: "Signals between a breach and the recovery of the prior high are excluded: 904 of 1,989 trading days through November 30, 2026. The 2022 episode lasts until December 2023 and hides the drawdowns nested inside it.",
+  },
+  {
+    title: "Open drawdowns",
+    text: "Until SPY regains its prior high, an episode's trough, depth, and average lead time are provisional.",
+  },
+];
 
 const pipelineSteps = [
   {
     icon: Database,
     title: "Market Data Ingestion",
-    status: "In Progress",
+    status: "Implemented",
     description:
       "Daily EOD sector ETF OHLCV, SPY benchmark, and ^VIX index data fetched through a swappable PriceProvider interface (backed initially by yfinance).",
     inputs: ["PriceProvider API (yfinance, swappable to Tiingo / Alpha Vantage)"],
@@ -38,7 +61,7 @@ const pipelineSteps = [
   {
     icon: ShieldCheck,
     title: "Data Validation",
-    status: "In Progress",
+    status: "Implemented",
     description:
       "Systematic checks to ensure data completeness, accuracy, and consistency before promoting records to Silver storage.",
     inputs: ["Bronze raw market data"],
@@ -53,84 +76,81 @@ const pipelineSteps = [
   {
     icon: Layers,
     title: "Aggregation",
-    status: "Planned",
+    status: "Implemented",
     description:
-      "Transform raw daily data into multi-timeframe aggregated metrics for each sector, enabling analysis across different time horizons.",
+      "Derive multi-horizon returns and rolling inputs from validated daily data for each sector.",
     inputs: ["Validated daily data"],
     processing: [
-      "Daily, weekly, monthly aggregation",
-      "Rolling window calculations (5, 10, 20, 60 day)",
-      "Sector-level volume and price aggregation",
-      "Benchmark-relative calculations",
+      "Returns over 1, 5, 21, and 63 trading days, plus year-to-date",
+      "Rolling windows from 10 to 63 trading days",
+      "Benchmark-relative calculations vs. SPY",
     ],
-    outputs: ["Multi-timeframe sector metrics", "Benchmark-relative series"],
+    outputs: ["Multi-horizon sector returns", "Benchmark-relative series"],
   },
   {
     icon: Wrench,
     title: "Feature Engineering",
-    status: "Planned",
+    status: "Implemented",
     description:
       "Compute derived features that may capture rotation dynamics, volume divergence, and volatility divergence patterns.",
-    inputs: ["Aggregated sector metrics"],
+    inputs: ["Validated daily data", "Sector returns"],
     processing: [
       "Relative strength ratio vs. SPY (rsRatio) & percentile rank (rsScore)",
       "Prior 20-day volume ratio and volume z-score (volumeZScore)",
-      "Cross-sector volume divergence metrics",
+      "Count of sectors with unusually high volume",
       "10d & 20d realized volatility and SPY-relative ratio (volVsSpy)",
       "VIX − realized volatility spread (vix − sectorRealizedVol)",
       "Sector rotation score (composite metric)",
     ],
-    outputs: ["Feature matrix for each trading day", "Feature metadata"],
+    outputs: ["Feature matrix for each trading day"],
   },
   {
     icon: RefreshCw,
     title: "Sector Rotation Detection",
-    status: "Planned",
+    status: "Implemented",
     description:
-      "Identify and quantify rotation events by analyzing changes in sector relative strength, volume patterns, and capital flow indicators.",
+      "Identify rotation events from changes in sector relative strength rank, checked against volume and volatility.",
     inputs: ["Feature matrix"],
     processing: [
-      "Relative strength trend change detection",
-      "Volume anomaly detection (z-score based)",
-      "Cross-sector flow direction analysis",
-      "Signal strength and confidence scoring",
-      "Multi-factor confirmation logic",
+      "Largest 10-day rank loser to largest gainer, each moving at least 30 points",
+      "Volume anomaly flag: |z| ≥ 2.0 (unusually high or low)",
+      "Rotation confirmation: z ≥ 2.0 (high only) in either sector within 5 days",
+      "Volume event: z ≥ 2.0 in at least 3 sectors on the same day",
+      "10-day cooldown per pair, counted from its last raw trigger",
+      "Fixed-formula strength and confidence scores",
     ],
     outputs: ["Rotation signal events", "Signal strength scores"],
   },
   {
     icon: BarChart3,
     title: "Regime Classification",
-    status: "Planned",
+    status: "Implemented",
     description:
-      "Classify the current market state into one of four regimes based on the aggregate rotation signals and market conditions.",
-    inputs: ["Rotation signals", "Feature matrix"],
+      "Classify the market into one of four regimes with fixed rules on the rotation score, defensive vs. cyclical strength, SPY trend, and VIX.",
+    inputs: ["Rotation score", "SPY and ^VIX features"],
     processing: [
-      "Rule-based regime classification (initial approach)",
-      "Threshold calibration using historical data",
-      "Confidence scoring for regime assignment",
-      "Transition probability estimation",
+      "Rule-based classification with fixed, untuned thresholds",
+      "A new regime needs 3 consecutive readings; crisis applies at once",
+      "Confidence is the share of the last 10 readings that agree, not a probability",
     ],
     outputs: ["Current regime classification", "Confidence score", "Regime history"],
   },
   {
     icon: History,
     title: "Historical Evaluation",
-    status: "Planned",
+    status: "Implemented",
     description:
-      "Back-test the detection system against historical market corrections to evaluate whether the generated signals would have provided meaningful advance notice.",
-    inputs: ["Historical signals", "Known correction events"],
+      "Describe how the fixed rules lined up with past SPY drawdowns of at least 5%, using hindsight labels.",
+    inputs: ["Historical signals", "SPY closing prices"],
     processing: [
-      "Signal-to-correction matching",
-      "Lead time calculation",
-      "True/false positive rate analysis",
-      "Signal strength vs. correction magnitude correlation",
-      "Out-of-sample validation",
+      "Match signals within 40 trading days before the −5% breach",
+      "Lead time in trading days to the breach (hindsight)",
+      "Precision, base rate, and recall by signal type",
     ],
     outputs: [
-      "Detection performance metrics",
-      "Lead time distribution",
-      "False positive analysis",
+      "Drawdown episodes with preceding signals",
+      "Per-signal outcomes",
+      "Summary by signal type and period",
     ],
   },
 ];
@@ -140,17 +160,16 @@ export default function MethodologyPage() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
       <PageHeader
         title="Methodology"
-        description="The planned analytical workflow for processing market data, engineering features, detecting sector rotation, and classifying market regimes."
-        badge="Planned Implementation"
+        description="The analytical workflow for processing market data, engineering features, detecting sector rotation, and classifying market regimes."
+        badge="Implemented"
       />
 
       <Section>
         <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl mb-10">
-          The analytical pipeline below describes the planned system architecture.
-          Each stage represents a processing step that transforms raw market data
-          into actionable rotation signals and regime classifications. This pipeline
-          is designed for implementation using Python, DuckDB, and Parquet — the
-          website currently presents the conceptual framework.
+          Each stage below is a processing step that turns raw market data into
+          rotation signals and regime classifications, implemented with Python,
+          DuckDB, and Parquet. Windows and thresholds were fixed in advance and
+          are not tuned against results.
         </p>
 
         {/* Pipeline visualization */}
@@ -235,6 +254,22 @@ export default function MethodologyPage() {
                 </div>
               )}
             </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section>
+        <h2 className="text-xl font-bold mb-4">Reading the Results</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {caveats.map((caveat) => (
+            <Card key={caveat.title} className="bg-card/50">
+              <CardContent className="pt-5">
+                <h3 className="text-sm font-semibold mb-2">{caveat.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {caveat.text}
+                </p>
+              </CardContent>
+            </Card>
           ))}
         </div>
       </Section>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { Section } from "@/components/layout/section";
 import { SignalsDashboard } from "@/components/signals/signals-dashboard";
+import { IS_LIVE_DATA } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Signals",
@@ -15,7 +16,7 @@ export default function SignalsPage() {
       <PageHeader
         title="Signals"
         description="Market regime classification, rotation signals, and historical correction analysis."
-        badge="Sample Data"
+        badge={IS_LIVE_DATA ? "End-of-Day Data" : "Sample Data"}
       />
 
       <Section>

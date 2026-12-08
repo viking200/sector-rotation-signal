@@ -1,4 +1,4 @@
-import { siteConfig } from "@/lib/constants";
+import { IS_LIVE_DATA, siteConfig } from "@/lib/constants";
 import { Separator } from "@/components/ui/separator";
 
 export function Footer() {
@@ -16,7 +16,9 @@ export function Footer() {
           </div>
           <div className="flex flex-col items-center gap-1 sm:items-end">
             <p className="text-xs text-muted-foreground">
-              Research Phase — Sample Data Only
+              {IS_LIVE_DATA
+                ? "Research Project — Descriptive Results Only"
+                : "Research Project — Sample Data Mode"}
             </p>
             <p className="text-xs text-muted-foreground/60">
               This project does not provide investment advice.
@@ -25,7 +27,10 @@ export function Footer() {
         </div>
         <Separator className="my-6 opacity-50" />
         <p className="text-center text-xs text-muted-foreground/50">
-          Built as a Data Engineering portfolio project. All data is synthetic and for demonstration only.
+          Built as a Data Engineering portfolio project.{" "}
+          {IS_LIVE_DATA
+            ? "Dashboards use end-of-day market data; the home page example is synthetic."
+            : "All data shown is synthetic and for demonstration only."}
         </p>
       </div>
     </footer>

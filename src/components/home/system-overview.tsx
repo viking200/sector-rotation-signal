@@ -17,8 +17,8 @@ export function SystemOverview() {
             How the System Works
           </h2>
           <p className="mt-2 max-w-3xl text-muted-foreground">
-            A planned data pipeline will process market data through multiple
-            stages to generate rotation signals and regime classifications.
+            A data pipeline processes market data through multiple stages to
+            generate rotation signals and regime classifications.
           </p>
         </div>
 

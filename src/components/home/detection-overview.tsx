@@ -35,9 +35,8 @@ export function DetectionOverview() {
             What the System Aims to Detect
           </h2>
           <p className="mt-2 max-w-3xl text-muted-foreground">
-            The planned analytical system will investigate three primary signal
-            categories, testing whether they carry predictive information about
-            market regime changes.
+            The system investigates three primary signal categories and
+            describes how they lined up with past market drawdowns.
           </p>
         </div>
         <div className="grid gap-6 md:grid-cols-3">

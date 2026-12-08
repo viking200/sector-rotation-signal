@@ -46,9 +46,8 @@ export function StatusSection() {
             </h2>
             <p className="text-muted-foreground mb-6 leading-relaxed">
               Dive into the research background, review the methodology, or
-              explore the sector analysis dashboard with sample data. This
-              project is actively being developed — the analytical pipeline will
-              be integrated as it matures.
+              explore the sector analysis dashboard. Evaluation results are
+              descriptive only and do not show predictive power.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild>

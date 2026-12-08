@@ -4,10 +4,15 @@ import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SampleDataBadge } from "@/components/charts/sample-data-badge";
+import { DataLoadError, DataNotice } from "@/components/charts/data-notice";
 import { LineChart } from "@/components/charts/line-chart";
 import { useDataService } from "@/hooks/use-data-service";
-import { regimeColors, regimeLabels, tickerToSector } from "@/lib/constants";
+import {
+  IS_LIVE_DATA,
+  regimeColors,
+  regimeLabels,
+  tickerToSector,
+} from "@/lib/constants";
 import { formatDate, formatPercent } from "@/lib/utils";
 import type {
   MarketRegime,
@@ -25,6 +30,8 @@ import {
   CheckCircle2,
   XCircle,
 } from "lucide-react";
+
+const PAGE_SIZE = 50;
 
 // ─── Filter Types ───────────────────────────────────────────────────
 type SignalTypeFilter = "all" | "rotation_detected" | "regime_change" | "volume_anomaly" | "volatility_spike";
@@ -101,6 +108,27 @@ function FilterChips<T extends string>({
   );
 }
 
+// ─── Show More ──────────────────────────────────────────────────────
+function ShowMore({
+  shown,
+  total,
+  onClick,
+}: {
+  shown: number;
+  total: number;
+  onClick: () => void;
+}) {
+  if (shown >= total) return null;
+  return (
+    <button
+      onClick={onClick}
+      className="mt-4 px-3 py-1.5 rounded-md text-xs font-medium border border-border/40 bg-card/50 text-muted-foreground hover:bg-accent/50 hover:text-foreground transition-colors"
+    >
+      Show more ({shown} of {total})
+    </button>
+  );
+}
+
 // ─── Loading Skeleton ───────────────────────────────────────────────
 function DashboardSkeleton() {
   return (
@@ -122,6 +150,9 @@ export function SignalsDashboard() {
   const [rotationSignals, setRotationSignals] = useState<RotationSignal[]>([]);
   const [corrections, setCorrections] = useState<CorrectionEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [rotationShown, setRotationShown] = useState(PAGE_SIZE);
+  const [eventsShown, setEventsShown] = useState(PAGE_SIZE);
 
   // Filter state
   const [typeFilter, setTypeFilter] = useState<SignalTypeFilter>("all");
@@ -143,17 +174,31 @@ export function SignalsDashboard() {
       setCorrections(c);
       setLoading(false);
     }
-    loadData();
+    loadData().catch((error) => {
+      console.error(error);
+      setFailed(true);
+    });
   }, [dataService]);
 
-  // Filtered signals
+  // Filtered signals, newest first
   const filteredSignals = useMemo(() => {
-    return signals.filter((event) => {
-      if (typeFilter !== "all" && event.type !== typeFilter) return false;
-      if (severityFilter !== "all" && event.severity !== severityFilter) return false;
-      return true;
-    });
+    return signals
+      .filter((event) => {
+        if (typeFilter !== "all" && event.type !== typeFilter) return false;
+        if (severityFilter !== "all" && event.severity !== severityFilter) return false;
+        return true;
+      })
+      .reverse();
   }, [signals, typeFilter, severityFilter]);
+
+  const newestRotations = useMemo(
+    () => [...rotationSignals].reverse(),
+    [rotationSignals]
+  );
+
+  if (failed) {
+    return <DataLoadError />;
+  }
 
   if (loading) {
     return <DashboardSkeleton />;
@@ -162,7 +207,7 @@ export function SignalsDashboard() {
   return (
     <>
       <div className="mt-4 mb-8">
-        <SampleDataBadge />
+        <DataNotice asOf={regime?.date} />
       </div>
 
       {/* ─── Current Regime ───────────────────────────────── */}
@@ -196,7 +241,8 @@ export function SignalsDashboard() {
                     {regime.description}
                   </p>
                   <p className="text-xs text-muted-foreground/60 mt-2">
-                    As of {formatDate(regime.date)} (sample data)
+                    As of {formatDate(regime.date)}
+                    {IS_LIVE_DATA ? "" : " (sample data)"}
                   </p>
                 </div>
                 <div className="flex gap-6 text-center">
@@ -299,7 +345,7 @@ export function SignalsDashboard() {
           </p>
         </div>
         <div className="space-y-3">
-          {rotationSignals.map((signal) => (
+          {newestRotations.slice(0, rotationShown).map((signal) => (
             <Card
               key={signal.id}
               className="bg-card/50 hover:bg-card/80 transition-colors"
@@ -382,6 +428,11 @@ export function SignalsDashboard() {
             </Card>
           ))}
         </div>
+        <ShowMore
+          shown={rotationShown}
+          total={newestRotations.length}
+          onClick={() => setRotationShown((n) => n + PAGE_SIZE)}
+        />
       </section>
 
       {/* ─── Signal History ──────────────────────────────── */}
@@ -391,7 +442,9 @@ export function SignalsDashboard() {
             Signal History
           </h2>
           <p className="mt-2 max-w-3xl text-muted-foreground">
-            Timeline of all detected signal events across categories.
+            Timeline of all detected signal events across categories, newest
+            first. A volume anomaly event needs high volume (z ≥ 2.0) in at least
+            three sectors on the same day. Lead times are hindsight labels.
           </p>
         </div>
 
@@ -439,7 +492,7 @@ export function SignalsDashboard() {
           </Card>
         ) : (
           <div className="space-y-3">
-            {filteredSignals.map((event) => {
+            {filteredSignals.slice(0, eventsShown).map((event) => {
               const Icon = typeIcon(event.type);
               return (
                 <Card key={event.id} className="bg-card/50">
@@ -462,7 +515,8 @@ export function SignalsDashboard() {
                           {event.leadTimeDays && (
                             <span className="flex items-center gap-1 text-xs text-muted-foreground">
                               <Clock className="h-3 w-3" />
-                              {event.leadTimeDays}d lead
+                              {event.leadTimeDays} trading days before −5% breach
+                              (hindsight)
                             </span>
                           )}
                         </div>
@@ -490,6 +544,11 @@ export function SignalsDashboard() {
             })}
           </div>
         )}
+        <ShowMore
+          shown={eventsShown}
+          total={filteredSignals.length}
+          onClick={() => setEventsShown((n) => n + PAGE_SIZE)}
+        />
       </section>
 
       {/* ─── Historical Corrections ──────────────────────── */}
@@ -499,8 +558,11 @@ export function SignalsDashboard() {
             Market Correction Events
           </h2>
           <p className="mt-2 max-w-3xl text-muted-foreground">
-            Historical correction events and their relationship to preceding
-            rotation signals.
+            Historical correction events and the signals that preceded them,
+            labelled in hindsight. Lead time counts trading days before SPY first
+            closed 5% below its high, so a signal can precede that breach yet
+            arrive after the peak. This describes the past and is not evidence
+            that signals predict corrections.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -513,6 +575,11 @@ export function SignalsDashboard() {
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold text-sm">
                     {corr.description}
+                    {corr.open && (
+                      <Badge variant="warning" className="ml-2 text-[10px]">
+                        Open — provisional
+                      </Badge>
+                    )}
                   </h3>
                   <Badge variant="danger" className="text-[10px]">
                     {formatPercent(corr.drawdown, 1)}
@@ -529,11 +596,13 @@ export function SignalsDashboard() {
                   </div>
                   <div>
                     <span className="text-muted-foreground/50 block">
-                      Avg Lead Time
+                      Avg Lead Time (hindsight)
                     </span>
                     <span className="font-mono flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {corr.avgLeadTimeDays} days
+                      {corr.precedingSignals.length > 0
+                        ? `${corr.avgLeadTimeDays} trading days before breach`
+                        : "—"}
                     </span>
                   </div>
                 </div>

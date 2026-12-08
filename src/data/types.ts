@@ -91,7 +91,10 @@ export interface CorrectionEvent {
   drawdown: number;
   description: string;
   precedingSignals: string[];
-  avgLeadTimeDays: number;
+  avgLeadTimeDays: number; // 0 when there were no preceding signals
+  breachDate?: string;
+  recoveryDate?: string;
+  open?: boolean; // not yet recovered: trough and lead time are provisional
 }
 
 // ─── Sector Relative Strength ───────────────────────────────────────

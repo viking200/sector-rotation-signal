@@ -12,11 +12,14 @@ dependencies = [
     "pandas>=2.2.0",
     "pyarrow>=18.0.0",
     "duckdb==2.0.1",
+    "fastapi>=0.165",
+    "uvicorn>=0.56",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.0",
+    "httpx>=0.29",
 ]
 
 [tool.setuptools]

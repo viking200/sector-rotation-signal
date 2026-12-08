@@ -60,7 +60,7 @@ const sections = [
     content: [
       "Trading volume reflects the intensity of market participation and conviction behind price movements. Volume divergence occurs when trading activity in certain sectors deviates significantly from its prior 20-day norm.",
       "The hypothesis under investigation is that statistically unusual volume (|volumeZScore| ≥ 2.0) in defensive sectors, concurrent with shifts in cyclical sectors, may precede broader market corrections. This is based on the reasoning that institutional investors may begin reallocating capital before their actions are fully reflected in price movements.",
-      "The system will calculate sector-level volume ratios and rolling 20-day volume z-scores (excluding the current day to avoid look-ahead contamination), identify statistically anomalous volume events, and test whether cross-sector volume divergence carries forward-looking information.",
+      "The system calculates sector-level volume ratios and rolling 20-day volume z-scores (excluding the current day to avoid look-ahead contamination), identifies unusual volume events, and describes how they lined up with past market drawdowns. No formal hypothesis test is performed.",
     ],
   },
   {
@@ -71,7 +71,7 @@ const sections = [
     content: [
       "Volatility divergence examines the behavior of 10-day and 20-day sector realized volatility relative to both the S&P 500 benchmark (volVsSpy) and broad market expectations reflected by ^VIX.",
       "Comparing sector realized volatility against market-level ^VIX gives the VIX − realized volatility spread (vix − sectorRealizedVol). When cyclical sector volatility surges faster than broad VIX or defensive sectors, this spread compresses or turns negative, signaling rising sector-level stress.",
-      "This project will test whether cross-sector volatility divergence (realized vol, volVsSpy, and the VIX − realized volatility spread), combined with volume z-scores, provides a more robust indicator of impending regime changes than either signal in isolation.",
+      "An open question is whether cross-sector volatility divergence (realized vol, volVsSpy, and the VIX − realized volatility spread), combined with volume z-scores, indicates regime changes better than either signal in isolation. The system computes these measures but does not formally test that comparison.",
     ],
   },
 ];
@@ -181,12 +181,12 @@ export default function ResearchPage() {
             <div className="flex items-center gap-2 mb-1">
               <h2 className="text-xl font-bold">Research Hypotheses</h2>
               <Badge variant="warning" className="text-[10px]">
-                To Be Tested
+                Not Formally Tested
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground">
-              The following hypotheses will be evaluated through historical data analysis.
-              They are stated as testable propositions, not as established conclusions.
+              The following hypotheses are stated as testable propositions, not as
+              established conclusions. Historical analysis so far is descriptive only.
             </p>
           </div>
         </div>
@@ -242,9 +242,9 @@ export default function ResearchPage() {
               <CardContent>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   A systematic, data-driven framework for evaluating sector rotation
-                  as a potential leading indicator. The results will clearly document
-                  whether the investigated signals carry statistically significant
-                  forward-looking information, including negative findings.
+                  as a potential leading indicator. The results describe how the
+                  investigated signals lined up with past drawdowns, including
+                  their limitations; statistical significance is not tested.
                 </p>
               </CardContent>
             </Card>

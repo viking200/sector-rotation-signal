@@ -20,30 +20,30 @@ const layers = [
   {
     icon: Server,
     title: "API Layer",
-    tech: "FastAPI (planned)",
+    tech: "FastAPI, Pydantic",
     description: "REST API serving analytical results to the frontend",
-    status: "Planned",
+    status: "Completed",
   },
   {
     icon: Cpu,
     title: "Analytics Engine",
-    tech: "Python, pandas (planned)",
+    tech: "Python, pandas",
     description: "Feature engineering, rotation detection, regime classification",
-    status: "Planned",
+    status: "Completed",
   },
   {
     icon: Database,
     title: "Storage",
-    tech: "DuckDB, Parquet (planned)",
+    tech: "DuckDB, Parquet",
     description: "Efficient analytical storage for time-series market data",
-    status: "Planned",
+    status: "Completed",
   },
   {
     icon: Globe,
     title: "Data Ingestion",
     tech: "PriceProvider / yfinance",
     description: "Daily EOD ingestion of sector ETF OHLCV, SPY benchmark, and ^VIX",
-    status: "In Progress",
+    status: "Completed",
   },
   {
     icon: BarChart3,
@@ -63,9 +63,8 @@ export function ArchitectureSection() {
             Project Architecture
           </h2>
           <p className="mt-2 max-w-3xl text-muted-foreground">
-            The full system is being developed in phases. The current focus is on
-            establishing the presentation layer, with data engineering
-            components to follow.
+            The system was built in phases: ingestion and storage, analytics, an
+            API, and this website. Additional reporting is still planned.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

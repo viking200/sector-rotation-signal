@@ -8,10 +8,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart } from "@/components/charts/bar-chart";
 import { LineChart } from "@/components/charts/line-chart";
 import { AreaChart } from "@/components/charts/area-chart";
-import { SampleDataBadge } from "@/components/charts/sample-data-badge";
+import { DataLoadError, DataNotice } from "@/components/charts/data-notice";
 import { useDataService } from "@/hooks/use-data-service";
 import { formatPercent } from "@/lib/utils";
-import { SECTOR_TICKERS, tickerToSector } from "@/lib/constants";
+import { IS_LIVE_DATA, SECTOR_TICKERS, tickerToSector } from "@/lib/constants";
 import { getSectorColor } from "@/lib/chart-config";
 import type {
   SectorPerformance,
@@ -148,6 +148,7 @@ export function SectorsDashboard() {
   >([]);
   const [rotationScores, setRotationScores] = useState<RotationScore[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   // Sort state
   const [sortKey, setSortKey] = useState<SortKey>("rsScore");
@@ -173,7 +174,10 @@ export function SectorsDashboard() {
       setRotationScores(rot);
       setLoading(false);
     }
-    loadData();
+    loadData().catch((error) => {
+      console.error(error);
+      setFailed(true);
+    });
   }, [dataService]);
 
   // Sort handler
@@ -239,6 +243,10 @@ export function SectorsDashboard() {
     return <Minus className="h-3.5 w-3.5 text-muted-foreground" />;
   };
 
+  if (failed) {
+    return <DataLoadError />;
+  }
+
   if (loading) {
     return <DashboardSkeleton />;
   }
@@ -285,7 +293,7 @@ export function SectorsDashboard() {
 
   return (
     <div className="space-y-6">
-      <SampleDataBadge />
+      <DataNotice asOf={volumeData[volumeData.length - 1]?.date} />
 
       <Tabs defaultValue="performance">
         <TabsList className="flex flex-wrap h-auto gap-1">
@@ -576,7 +584,9 @@ export function SectorsDashboard() {
                   120-day volume ratio (current volume / prior 20-day mean,
                   excluding today) for {volumeTicker}. Days with{" "}
                   <span className="font-mono">|volumeZScore| ≥ 2.0</span> are
-                  flagged as volume anomalies.
+                  flagged as volume anomalies, whether unusually high or low.
+                  Signals use a different rule: only high volume (z ≥ 2.0)
+                  confirms a rotation or counts toward a volume event.
                 </p>
               </CardContent>
             </Card>
@@ -597,7 +607,9 @@ export function SectorsDashboard() {
                   if (recentAnomalies.length === 0) {
                     return (
                       <p className="text-sm text-muted-foreground">
-                        No volume anomalies detected in sample data.
+                        {IS_LIVE_DATA
+                          ? "No volume anomalies in the last 120 trading days."
+                          : "No volume anomalies detected in sample data."}
                       </p>
                     );
                   }

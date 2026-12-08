@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { navigation, siteConfig } from "@/lib/constants";
+import { IS_LIVE_DATA, navigation, siteConfig } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 
 export function Header() {
@@ -47,7 +47,7 @@ export function Header() {
         {/* Demo indicator */}
         <div className="hidden md:flex items-center ml-auto">
           <Badge variant="outline" className="text-xs text-muted-foreground border-border/60">
-            Demo Data
+            {IS_LIVE_DATA ? "End-of-Day Data" : "Demo Data"}
           </Badge>
         </div>
 
@@ -85,7 +85,7 @@ export function Header() {
             ))}
             <div className="pt-2">
               <Badge variant="outline" className="text-xs text-muted-foreground">
-                Demo Data
+                {IS_LIVE_DATA ? "End-of-Day Data" : "Demo Data"}
               </Badge>
             </div>
           </nav>

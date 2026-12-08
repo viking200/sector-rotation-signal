@@ -1,9 +1,12 @@
 /**
  * Data Service Abstraction Layer
  *
- * V1: Returns static sample data.
- * Future: Swap SampleDataService → ApiDataService with no UI changes.
+ * Returns static sample data by default. Set NEXT_PUBLIC_DATA_SOURCE=api to use
+ * ApiDataService against the FastAPI app.
  */
+
+import { IS_LIVE_DATA } from "@/lib/constants";
+import { ApiDataService } from "./api-data-service";
 
 import type {
   DataService,
@@ -80,8 +83,6 @@ class SampleDataService implements DataService {
   }
 }
 
-// Factory — swap implementation here when API is ready
 export function createDataService(): DataService {
-  // Future: return new ApiDataService(config);
-  return new SampleDataService();
+  return IS_LIVE_DATA ? new ApiDataService() : new SampleDataService();
 }
