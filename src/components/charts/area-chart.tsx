@@ -10,7 +10,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { chartTheme } from "@/lib/chart-config";
+import { chartTheme, tooltipProps } from "@/lib/chart-config";
 import { formatShortDate } from "@/lib/utils";
 
 interface AreaChartProps {
@@ -60,15 +60,7 @@ export function AreaChart({
           tickFormatter={yAxisFormatter}
           width={45}
         />
-        <Tooltip
-          contentStyle={{
-            backgroundColor: chartTheme.tooltipBackground,
-            border: `1px solid ${chartTheme.tooltipBorder}`,
-            borderRadius: "8px",
-            fontSize: chartTheme.fontSize,
-            color: chartTheme.textColor,
-          }}
-        />
+        <Tooltip {...tooltipProps} cursor={{ stroke: chartTheme.axisColor }} />
         {showLegend && (
           <Legend
             wrapperStyle={{ fontSize: chartTheme.fontSize, color: chartTheme.textColor }}
@@ -76,6 +68,7 @@ export function AreaChart({
         )}
         {dataKeys.map((dk) => (
           <Area
+            animationDuration={chartTheme.animationMs}
             key={dk.key}
             type="monotone"
             dataKey={dk.key}

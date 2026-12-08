@@ -3,61 +3,107 @@
 @tailwind utilities;
 
 @layer base {
+  /* Light: warm off-white canvas, white cards, slate borders.
+     `-strong` shades keep small text readable on light surfaces. */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 210 40% 98%; /* #F8FAFC */
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 175 84% 32%; /* #0D9488 */
+    --primary-strong: 175 77% 26%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 19% 35%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%; /* #E2E8F0 */
+    --input: 214 32% 91%;
+    --ring: 175 84% 32%;
     --radius: 0.5rem;
 
-    --chart-1: 199 89% 48%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --positive: 161 94% 30%; /* #059669 */
+    --positive-strong: 163 94% 24%;
+    --risk: 32 95% 44%; /* #D97706 */
+    --risk-strong: 26 90% 37%;
+    --caution: 35 92% 33%;
+    --caution-strong: 32 81% 29%;
+
+    --regime-risk-on: var(--positive);
+    --regime-rotation: 239 84% 67%;
+    --regime-risk-off: var(--risk);
+    --regime-crisis: 0 74% 42%;
+
+    --chart-1: 175 84% 32%;
+    --chart-2: 161 94% 30%;
+    --chart-3: 32 95% 44%;
+    --chart-4: 262 83% 58%;
+    --chart-5: 347 77% 50%;
+    --chart-grid: 214 32% 91%;
+    --chart-axis: 213 27% 84%;
+    --chart-text: 215 19% 35%;
+    --heat-lightness: 28%;
   }
 
+  /* Dark: deep navy canvas, elevated cards, subtle borders. */
   .dark {
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
-    --card: 224 71% 4%;
-    --card-foreground: 213 31% 91%;
-    --popover: 224 71% 4%;
-    --popover-foreground: 213 31% 91%;
-    --primary: 210 100% 60%;
-    --primary-foreground: 224 71% 4%;
-    --secondary: 222 47% 11%;
-    --secondary-foreground: 213 31% 91%;
-    --muted: 223 47% 11%;
-    --muted-foreground: 215 20% 55%;
-    --accent: 216 34% 17%;
-    --accent-foreground: 213 31% 91%;
-    --destructive: 0 63% 31%;
+    --background: 222 42% 6%; /* #090D16 */
+    --foreground: 214 32% 91%;
+    --card: 221 39% 11%; /* #111827 */
+    --card-foreground: 214 32% 91%;
+    --popover: 221 39% 11%;
+    --popover-foreground: 214 32% 91%;
+    --primary: 172 66% 50%; /* #2DD4BF */
+    --primary-strong: 172 66% 50%;
+    --primary-foreground: 222 42% 6%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 214 32% 91%;
+    --muted: 218 36% 14%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 33% 17%;
+    --accent-foreground: 214 32% 91%;
+    --destructive: 0 63% 45%;
     --destructive-foreground: 210 40% 98%;
-    --border: 216 34% 17%;
-    --input: 216 34% 17%;
-    --ring: 210 100% 60%;
+    --border: 217 33% 17%; /* #1E293B */
+    --input: 217 33% 17%;
+    --ring: 172 66% 50%;
 
-    --chart-1: 199 89% 48%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --positive: 158 64% 52%; /* #34D399 */
+    --positive-strong: 158 64% 52%;
+    --risk: 351 95% 71%; /* #FB7185 */
+    --risk-strong: 351 95% 71%;
+    --caution: 43 96% 56%;
+    --caution-strong: 43 96% 56%;
+
+    --regime-rotation: 234 89% 74%;
+    --regime-crisis: 0 84% 60%;
+
+    --chart-1: 172 66% 50%;
+    --chart-2: 158 64% 52%;
+    --chart-3: 43 96% 56%;
+    --chart-4: 255 92% 76%;
+    --chart-5: 351 95% 71%;
+    --chart-grid: 217 33% 19%;
+    --chart-axis: 215 25% 27%;
+    --chart-text: 215 20% 65%;
+    --heat-lightness: 55%;
+  }
+}
+
+/* Set by the theme toggle only while the theme is switching. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition-property: background-color, border-color, color, fill, stroke !important;
+    transition-duration: 150ms !important;
+    transition-delay: 0s !important;
   }
 }
 
@@ -71,7 +117,7 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  /* Custom scrollbar for dark theme */
+  /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;

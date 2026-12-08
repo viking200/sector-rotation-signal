@@ -10,7 +10,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { chartTheme } from "@/lib/chart-config";
+import { chartTheme, tooltipProps } from "@/lib/chart-config";
 import { formatShortDate } from "@/lib/utils";
 
 interface LineChartProps {
@@ -86,15 +86,7 @@ export function LineChart({
             width={45}
           />
         )}
-        <Tooltip
-          contentStyle={{
-            backgroundColor: chartTheme.tooltipBackground,
-            border: `1px solid ${chartTheme.tooltipBorder}`,
-            borderRadius: "8px",
-            fontSize: chartTheme.fontSize,
-            color: chartTheme.textColor,
-          }}
-        />
+        <Tooltip {...tooltipProps} cursor={{ stroke: chartTheme.axisColor }} />
         {showLegend && (
           <Legend
             wrapperStyle={{ fontSize: chartTheme.fontSize, color: chartTheme.textColor }}
@@ -102,6 +94,7 @@ export function LineChart({
         )}
         {dataKeys.map((dk) => (
           <Line
+            animationDuration={chartTheme.animationMs}
             key={dk.key}
             yAxisId={dk.yAxisId ?? "left"}
             type="monotone"

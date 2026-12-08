@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DataLoadError, DataNotice } from "@/components/charts/data-notice";
 import { LineChart } from "@/components/charts/line-chart";
 import { useDataService } from "@/hooks/use-data-service";
+import { SERIES_COLORS } from "@/lib/chart-config";
 import {
   IS_LIVE_DATA,
   regimeColors,
@@ -96,8 +97,8 @@ function FilterChips<T extends string>({
             onClick={() => onSelect(option)}
             className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors border ${
               isActive
-                ? "bg-primary/15 text-primary border-primary/30"
-                : "bg-card/50 text-muted-foreground border-border/40 hover:bg-accent/50 hover:text-foreground"
+                ? "bg-primary/10 text-primary-strong border-primary/40"
+                : "bg-card text-muted-foreground border-border hover:bg-accent/50 hover:text-foreground"
             }`}
           >
             {labels[option]}
@@ -122,7 +123,7 @@ function ShowMore({
   return (
     <button
       onClick={onClick}
-      className="mt-4 px-3 py-1.5 rounded-md text-xs font-medium border border-border/40 bg-card/50 text-muted-foreground hover:bg-accent/50 hover:text-foreground transition-colors"
+      className="mt-4 px-3 py-1.5 rounded-md text-xs font-medium border border-border bg-card text-muted-foreground hover:bg-accent/50 hover:text-foreground transition-colors"
     >
       Show more ({shown} of {total})
     </button>
@@ -217,7 +218,7 @@ export function SignalsDashboard() {
             Current Regime
           </h2>
           <Card
-            className="bg-card/50 border-l-4"
+            className="bg-card border-l-4"
             style={{ borderLeftColor: regimeColors[regime.regime] }}
           >
             <CardContent className="pt-6">
@@ -240,7 +241,7 @@ export function SignalsDashboard() {
                   <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
                     {regime.description}
                   </p>
-                  <p className="text-xs text-muted-foreground/60 mt-2">
+                  <p className="text-xs text-muted-foreground/80 mt-2">
                     As of {formatDate(regime.date)}
                     {IS_LIVE_DATA ? "" : " (sample data)"}
                   </p>
@@ -270,7 +271,7 @@ export function SignalsDashboard() {
                         className={`text-[10px] ${
                           key === regime.regime
                             ? "text-foreground font-medium"
-                            : "text-muted-foreground/40"
+                            : "text-muted-foreground/70"
                         }`}
                       >
                         {label}
@@ -289,7 +290,7 @@ export function SignalsDashboard() {
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl mb-6">
           Regime History
         </h2>
-        <Card className="bg-card/50">
+        <Card className="bg-card">
           <CardContent className="pt-6">
             <LineChart
               data={regimeHistory.map((r) => ({
@@ -301,7 +302,7 @@ export function SignalsDashboard() {
               dataKeys={[
                 {
                   key: "confidence",
-                  color: "hsl(210, 100%, 60%)",
+                  color: SERIES_COLORS.primary,
                   name: "Regime Confidence %",
                 },
               ]}
@@ -314,7 +315,7 @@ export function SignalsDashboard() {
                   key={i}
                   className="flex items-center gap-1 rounded px-1.5 py-0.5"
                   style={{
-                    backgroundColor: `${regimeColors[r.regime]}20`,
+                    backgroundColor: `color-mix(in srgb, ${regimeColors[r.regime]} 14%, transparent)`,
                   }}
                 >
                   <span
@@ -348,7 +349,7 @@ export function SignalsDashboard() {
           {newestRotations.slice(0, rotationShown).map((signal) => (
             <Card
               key={signal.id}
-              className="bg-card/50 hover:bg-card/80 transition-colors"
+              className="bg-card"
             >
               <CardContent className="py-4 px-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -379,7 +380,7 @@ export function SignalsDashboard() {
                   </div>
                   <div className="flex items-center gap-4 text-xs">
                     <div className="text-center">
-                      <span className="block text-muted-foreground/50">
+                      <span className="block text-muted-foreground/80">
                         Strength
                       </span>
                       <span className="font-mono font-bold">
@@ -387,7 +388,7 @@ export function SignalsDashboard() {
                       </span>
                     </div>
                     <div className="text-center">
-                      <span className="block text-muted-foreground/50">
+                      <span className="block text-muted-foreground/80">
                         Confidence
                       </span>
                       <span className="font-mono">
@@ -400,11 +401,11 @@ export function SignalsDashboard() {
                         title="Volume confirmation"
                       >
                         {signal.volumeConfirmation ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-positive" />
                         ) : (
                           <XCircle className="h-3.5 w-3.5 text-muted-foreground/30" />
                         )}
-                        <span className="text-muted-foreground/50">
+                        <span className="text-muted-foreground/80">
                           Vol
                         </span>
                       </span>
@@ -413,11 +414,11 @@ export function SignalsDashboard() {
                         title="Volatility confirmation"
                       >
                         {signal.volatilityConfirmation ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-positive" />
                         ) : (
                           <XCircle className="h-3.5 w-3.5 text-muted-foreground/30" />
                         )}
-                        <span className="text-muted-foreground/50">
+                        <span className="text-muted-foreground/80">
                           σ
                         </span>
                       </span>
@@ -451,7 +452,7 @@ export function SignalsDashboard() {
         {/* Filter controls */}
         <div className="flex flex-col sm:flex-row gap-4 mb-6">
           <div>
-            <span className="text-xs text-muted-foreground/60 uppercase tracking-wider block mb-1.5">
+            <span className="text-xs text-muted-foreground/80 uppercase tracking-wider block mb-1.5">
               Type
             </span>
             <FilterChips
@@ -470,7 +471,7 @@ export function SignalsDashboard() {
             />
           </div>
           <div>
-            <span className="text-xs text-muted-foreground/60 uppercase tracking-wider block mb-1.5">
+            <span className="text-xs text-muted-foreground/80 uppercase tracking-wider block mb-1.5">
               Severity
             </span>
             <FilterChips
@@ -483,7 +484,7 @@ export function SignalsDashboard() {
         </div>
 
         {filteredSignals.length === 0 ? (
-          <Card className="bg-card/50">
+          <Card className="bg-card">
             <CardContent className="py-8 text-center">
               <p className="text-sm text-muted-foreground">
                 No signal events match the selected filters.
@@ -495,7 +496,7 @@ export function SignalsDashboard() {
             {filteredSignals.slice(0, eventsShown).map((event) => {
               const Icon = typeIcon(event.type);
               return (
-                <Card key={event.id} className="bg-card/50">
+                <Card key={event.id} className="bg-card">
                   <CardContent className="py-4 px-5">
                     <div className="flex items-start gap-3">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 shrink-0 mt-0.5">
@@ -569,7 +570,7 @@ export function SignalsDashboard() {
           {corrections.map((corr) => (
             <Card
               key={corr.id}
-              className="bg-card/50 border-l-4 border-l-red-500/50"
+              className="bg-card border-l-4 border-l-risk hover:border-l-risk"
             >
               <CardContent className="pt-5">
                 <div className="flex items-center justify-between mb-3">
@@ -587,7 +588,7 @@ export function SignalsDashboard() {
                 </div>
                 <div className="grid grid-cols-2 gap-4 text-xs mb-3">
                   <div>
-                    <span className="text-muted-foreground/50 block">
+                    <span className="text-muted-foreground/80 block">
                       Period
                     </span>
                     <span className="font-mono">
@@ -595,7 +596,7 @@ export function SignalsDashboard() {
                     </span>
                   </div>
                   <div>
-                    <span className="text-muted-foreground/50 block">
+                    <span className="text-muted-foreground/80 block">
                       Avg Lead Time (hindsight)
                     </span>
                     <span className="font-mono flex items-center gap-1">
@@ -607,7 +608,7 @@ export function SignalsDashboard() {
                   </div>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground/50 block mb-1.5">
+                  <span className="text-[10px] text-muted-foreground/80 block mb-1.5">
                     Preceding Signals
                   </span>
                   <div className="space-y-1.5">
@@ -634,7 +635,7 @@ export function SignalsDashboard() {
                           <span className="text-muted-foreground truncate">
                             {matched.description}
                           </span>
-                          <span className="text-muted-foreground/60 font-mono shrink-0 ml-auto">
+                          <span className="text-muted-foreground/80 font-mono shrink-0 ml-auto">
                             {matched.date}
                           </span>
                         </div>

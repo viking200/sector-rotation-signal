@@ -1,4 +1,4 @@
-import { sectorColors, tickerToSector } from "./constants";
+import { regimeColors, sectorColors, tickerToSector } from "./constants";
 
 // Shared chart color palette for sectors
 export const CHART_COLORS = [
@@ -15,17 +15,42 @@ export const CHART_COLORS = [
   "hsl(260, 50%, 55%)",  // Communication violet
 ];
 
-// Chart theme for dark background
+// Theme-aware series colors. CSS variables resolve in the browser, so charts
+// follow the active theme without a re-render.
+export const SERIES_COLORS = {
+  primary: "hsl(var(--chart-1))",
+  positive: "hsl(var(--positive))",
+  negative: "hsl(var(--risk))",
+  amber: "hsl(var(--chart-3))",
+  violet: "hsl(var(--chart-4))",
+  rose: "hsl(var(--chart-5))",
+} as const;
+
 export const chartTheme = {
   background: "transparent",
-  textColor: "hsl(215, 20%, 55%)",
-  gridColor: "hsl(216, 34%, 17%)",
-  tooltipBackground: "hsl(224, 71%, 6%)",
-  tooltipBorder: "hsl(216, 34%, 20%)",
-  axisColor: "hsl(216, 34%, 20%)",
+  textColor: "hsl(var(--chart-text))",
+  gridColor: "hsl(var(--chart-grid))",
+  tooltipBackground: "hsl(var(--popover))",
+  tooltipBorder: "hsl(var(--border))",
+  tooltipText: "hsl(var(--popover-foreground))",
+  axisColor: "hsl(var(--chart-axis))",
+  cursorFill: "hsl(var(--muted-foreground) / 0.1)",
+  animationMs: 300,
   fontSize: 11,
   fontFamily: "var(--font-inter), system-ui, sans-serif",
 } as const;
+
+export const tooltipProps = {
+  contentStyle: {
+    backgroundColor: chartTheme.tooltipBackground,
+    border: `1px solid ${chartTheme.tooltipBorder}`,
+    borderRadius: "8px",
+    fontSize: chartTheme.fontSize,
+    color: chartTheme.tooltipText,
+  },
+  labelStyle: { color: chartTheme.tooltipText },
+  animationDuration: 150,
+};
 
 export function getSectorColor(sectorOrTicker: string): string {
   const sectorName = tickerToSector[sectorOrTicker] || sectorOrTicker;
@@ -33,11 +58,5 @@ export function getSectorColor(sectorOrTicker: string): string {
 }
 
 export function getRegimeChartColor(regime: string): string {
-  const colors: Record<string, string> = {
-    "risk-on": "hsl(160, 60%, 45%)",
-    "rotation": "hsl(45, 90%, 55%)",
-    "risk-off": "hsl(30, 80%, 55%)",
-    "crisis": "hsl(0, 72%, 51%)",
-  };
-  return colors[regime] || "hsl(215, 20%, 55%)";
+  return regimeColors[regime] || chartTheme.textColor;
 }

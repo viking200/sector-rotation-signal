@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LineChart } from "@/components/charts/line-chart";
 import { SampleDataBadge } from "@/components/charts/sample-data-badge";
 import { sampleHomeSignalData } from "@/data/sample-data";
+import { SERIES_COLORS } from "@/lib/chart-config";
 
 export function ExampleSignal() {
   return (
@@ -22,7 +23,7 @@ export function ExampleSignal() {
             </p>
           </div>
 
-          <Card className="bg-card/50">
+          <Card className="bg-card">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base font-medium">
                 Multi-Factor Signal — Sample Demonstration
@@ -33,9 +34,9 @@ export function ExampleSignal() {
               <LineChart
                 data={sampleHomeSignalData}
                 dataKeys={[
-                  { key: "rsRatio", color: "hsl(199, 89%, 48%)", name: "RS Ratio (vs SPY)", yAxisId: "left" },
-                  { key: "volumeRatio", color: "hsl(160, 60%, 45%)", name: "Volume Ratio", yAxisId: "left" },
-                  { key: "realizedVol20d", color: "hsl(0, 72%, 51%)", name: "20d Realized Vol (%)", yAxisId: "right" },
+                  { key: "rsRatio", color: SERIES_COLORS.primary, name: "RS Ratio (vs SPY)", yAxisId: "left" },
+                  { key: "volumeRatio", color: SERIES_COLORS.violet, name: "Volume Ratio", yAxisId: "left" },
+                  { key: "realizedVol20d", color: SERIES_COLORS.rose, name: "20d Realized Vol (%)", yAxisId: "right" },
                 ]}
               height={350}
               showLegend
@@ -45,19 +46,19 @@ export function ExampleSignal() {
             {/* Regime band labels */}
             <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                <span className="h-2.5 w-2.5 rounded-full bg-positive" />
                 Risk-On
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+                <span className="h-2.5 w-2.5 rounded-full bg-regime-rotation" />
                 Rotation
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-orange-500" />
+                <span className="h-2.5 w-2.5 rounded-full bg-risk" />
                 Risk-Off
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
+                <span className="h-2.5 w-2.5 rounded-full bg-regime-crisis" />
                 Crisis
               </span>
             </div>

@@ -11,7 +11,7 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import { chartTheme } from "@/lib/chart-config";
+import { chartTheme, SERIES_COLORS, tooltipProps } from "@/lib/chart-config";
 
 interface BarChartProps {
   data: Record<string, unknown>[];
@@ -35,8 +35,8 @@ export function BarChart({
   height = 300,
   colors,
   colorByValue = false,
-  positiveColor = "hsl(160, 60%, 45%)",
-  negativeColor = "hsl(0, 72%, 51%)",
+  positiveColor = SERIES_COLORS.positive,
+  negativeColor = SERIES_COLORS.negative,
   showLegend = false,
   yAxisFormatter,
 }: BarChartProps) {
@@ -69,15 +69,7 @@ export function BarChart({
           tickFormatter={yAxisFormatter}
           width={45}
         />
-        <Tooltip
-          contentStyle={{
-            backgroundColor: chartTheme.tooltipBackground,
-            border: `1px solid ${chartTheme.tooltipBorder}`,
-            borderRadius: "8px",
-            fontSize: chartTheme.fontSize,
-            color: chartTheme.textColor,
-          }}
-        />
+        <Tooltip {...tooltipProps} cursor={{ fill: chartTheme.cursorFill }} />
         {showLegend && (
           <Legend
             wrapperStyle={{ fontSize: chartTheme.fontSize, color: chartTheme.textColor }}
@@ -86,6 +78,7 @@ export function BarChart({
         {bars && bars.length > 0 ? (
           bars.map((bar) => (
             <Bar
+              animationDuration={chartTheme.animationMs}
               key={bar.key}
               dataKey={bar.key}
               name={bar.name || bar.key}
@@ -94,7 +87,7 @@ export function BarChart({
             />
           ))
         ) : (
-          <Bar dataKey={singleKey} radius={[4, 4, 0, 0]}>
+          <Bar dataKey={singleKey} radius={[4, 4, 0, 0]} animationDuration={chartTheme.animationMs}>
             {data.map((entry, index) => {
               let fill: string;
               if (colorByValue) {
@@ -102,7 +95,7 @@ export function BarChart({
               } else if (colors && colors[index]) {
                 fill = colors[index];
               } else {
-                fill = "hsl(210, 100%, 60%)";
+                fill = SERIES_COLORS.primary;
               }
               return <Cell key={`cell-${index}`} fill={fill} />;
             })}

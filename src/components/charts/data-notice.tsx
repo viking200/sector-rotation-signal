@@ -21,9 +21,9 @@ export function DataLoadError() {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 rounded-lg bg-red-500/5 border border-red-500/20 px-4 py-3"
+      className="flex items-start gap-2 rounded-lg bg-destructive/5 border border-destructive/30 px-4 py-3"
     >
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
       <p className="text-xs text-muted-foreground">
         Data could not be loaded. Check that the API server is running, then
         reload the page.

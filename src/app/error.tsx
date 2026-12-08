@@ -28,7 +28,7 @@ export default function Error({
           {error.message || "An unexpected error occurred while loading this page."}
         </p>
         {error.digest && (
-          <p className="text-xs text-muted-foreground/50 font-mono mb-6">
+          <p className="text-xs text-muted-foreground/80 font-mono mb-6">
             Error ID: {error.digest}
           </p>
         )}

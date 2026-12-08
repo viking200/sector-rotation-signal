@@ -69,7 +69,7 @@ export function ArchitectureSection() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {layers.map((layer, i) => (
-            <Card key={i} className="bg-card/50 hover:bg-card/80 transition-colors">
+            <Card key={i} className="bg-card">
               <CardContent className="pt-6">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
@@ -78,7 +78,7 @@ export function ArchitectureSection() {
                   <span
                     className={`text-xs font-medium px-2 py-0.5 rounded-full ${
                       layer.status === "Completed"
-                        ? "bg-emerald-500/10 text-emerald-500"
+                        ? "bg-positive/10 text-positive-strong"
                         : layer.status === "In Progress"
                           ? "bg-primary/10 text-primary"
                           : "bg-muted text-muted-foreground"

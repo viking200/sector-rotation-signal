@@ -129,7 +129,7 @@ export default function AboutPage() {
             indicators of impending market regime changes.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardContent className="pt-4 pb-4">
                 <h3 className="text-sm font-semibold mb-2">Research Deliverable</h3>
                 <p className="text-xs text-muted-foreground">
@@ -140,7 +140,7 @@ export default function AboutPage() {
                 </p>
               </CardContent>
             </Card>
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardContent className="pt-4 pb-4">
                 <h3 className="text-sm font-semibold mb-2">Engineering Deliverable</h3>
                 <p className="text-xs text-muted-foreground">
@@ -197,7 +197,7 @@ export default function AboutPage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 pl-[52px]">
           {techStack.map((group, i) => (
-            <Card key={i} className="bg-card/50">
+            <Card key={i} className="bg-card">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm">{group.category}</CardTitle>
               </CardHeader>
@@ -230,7 +230,7 @@ export default function AboutPage() {
           {projectStatus.phases.map((phase, i) => (
             <div key={i} className="flex items-center gap-3">
               {phase.status === "completed" ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="h-5 w-5 text-positive shrink-0" />
               ) : phase.status === "in-progress" ? (
                 <Loader2 className="h-5 w-5 text-primary animate-spin shrink-0" />
               ) : (
@@ -239,7 +239,7 @@ export default function AboutPage() {
               <span
                 className={`text-sm ${
                   phase.status === "planned"
-                    ? "text-muted-foreground/60"
+                    ? "text-muted-foreground/80"
                     : "text-foreground"
                 }`}
               >
@@ -267,7 +267,7 @@ export default function AboutPage() {
         <h2 className="text-xl font-bold mb-6">Development Roadmap</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {roadmap.map((phase, i) => (
-            <Card key={i} className="bg-card/50">
+            <Card key={i} className="bg-card">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-sm">

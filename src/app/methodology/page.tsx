@@ -177,7 +177,7 @@ export default function MethodologyPage() {
           {pipelineSteps.map((step, i) => (
             <div key={i}>
               {/* Step card */}
-              <Card className="bg-card/50 hover:bg-card/80 transition-colors">
+              <Card className="bg-card">
                 <CardContent className="pt-6">
                   <div className="flex flex-col lg:flex-row lg:gap-8">
                     {/* Left: Header */}
@@ -204,7 +204,7 @@ export default function MethodologyPage() {
                     {/* Right: I/O detail */}
                     <div className="grid gap-4 sm:grid-cols-3 lg:flex-1">
                       <div>
-                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80 mb-2">
                           Inputs
                         </h4>
                         <ul className="space-y-1">
@@ -217,7 +217,7 @@ export default function MethodologyPage() {
                         </ul>
                       </div>
                       <div>
-                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80 mb-2">
                           Processing
                         </h4>
                         <ul className="space-y-1">
@@ -230,7 +230,7 @@ export default function MethodologyPage() {
                         </ul>
                       </div>
                       <div>
-                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-2">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80 mb-2">
                           Outputs
                         </h4>
                         <ul className="space-y-1">
@@ -262,7 +262,7 @@ export default function MethodologyPage() {
         <h2 className="text-xl font-bold mb-4">Reading the Results</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {caveats.map((caveat) => (
-            <Card key={caveat.title} className="bg-card/50">
+            <Card key={caveat.title} className="bg-card">
               <CardContent className="pt-5">
                 <h3 className="text-sm font-semibold mb-2">{caveat.title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">

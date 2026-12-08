@@ -41,7 +41,7 @@ export function DetectionOverview() {
         </div>
         <div className="grid gap-6 md:grid-cols-3">
           {detections.map((item, i) => (
-            <Card key={i} className="relative overflow-hidden bg-card/50 hover:bg-card/80 transition-colors">
+            <Card key={i} className="relative overflow-hidden bg-card">
               <CardContent className="pt-6">
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
                   <item.icon className="h-6 w-6 text-primary" />

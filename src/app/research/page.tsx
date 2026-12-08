@@ -79,22 +79,22 @@ const sections = [
 const regimes = [
   {
     name: "Risk-On",
-    color: "bg-emerald-500",
+    color: "bg-positive",
     description: "Broad market advance with leadership from cyclical and growth sectors. Low volatility, normal volume patterns.",
   },
   {
     name: "Rotation",
-    color: "bg-amber-500",
+    color: "bg-regime-rotation",
     description: "Transitional period where relative strength is shifting between sectors. Volume and volatility divergence may be emerging.",
   },
   {
     name: "Risk-Off",
-    color: "bg-orange-500",
+    color: "bg-risk",
     description: "Defensive positioning with capital flowing to lower-beta sectors. Increasing volatility and divergent volume patterns.",
   },
   {
     name: "Crisis",
-    color: "bg-red-500",
+    color: "bg-regime-crisis",
     description: "Broad market decline with elevated correlation, spiking volatility, and extreme volume conditions across sectors.",
   },
 ];
@@ -154,7 +154,7 @@ export default function ResearchPage() {
           {section.id === "market-regimes" && (
             <div className="grid gap-3 sm:grid-cols-2 mt-6 pl-[52px]">
               {regimes.map((regime, i) => (
-                <Card key={i} className="bg-card/50">
+                <Card key={i} className="bg-card">
                   <CardContent className="pt-4 pb-4">
                     <div className="flex items-center gap-2 mb-2">
                       <span className={`h-3 w-3 rounded-full ${regime.color}`} />
@@ -192,7 +192,7 @@ export default function ResearchPage() {
         </div>
         <div className="space-y-3 pl-[52px]">
           {hypotheses.map((h, i) => (
-            <div key={i} className="flex gap-3 rounded-lg border border-border/40 bg-card/30 p-4">
+            <div key={i} className="flex gap-3 rounded-lg border border-border bg-card p-4">
               <span className="text-xs font-mono text-primary/60 shrink-0 mt-0.5">
                 H{i + 1}
               </span>
@@ -235,7 +235,7 @@ export default function ResearchPage() {
             This project aims to contribute in two primary areas:
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm">Financial Analysis</CardTitle>
               </CardHeader>
@@ -248,7 +248,7 @@ export default function ResearchPage() {
                 </p>
               </CardContent>
             </Card>
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm">Data Engineering</CardTitle>
               </CardHeader>

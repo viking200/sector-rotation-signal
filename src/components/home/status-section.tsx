@@ -19,7 +19,7 @@ export function StatusSection() {
               {projectStatus.phases.map((phase, i) => (
                 <div key={i} className="flex items-center gap-3">
                   {phase.status === "completed" ? (
-                    <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-positive shrink-0" />
                   ) : phase.status === "in-progress" ? (
                     <Loader2 className="h-5 w-5 text-primary animate-spin shrink-0" />
                   ) : (
@@ -28,7 +28,7 @@ export function StatusSection() {
                   <span
                     className={`text-sm ${
                       phase.status === "planned"
-                        ? "text-muted-foreground/60"
+                        ? "text-muted-foreground/80"
                         : "text-foreground"
                     }`}
                   >

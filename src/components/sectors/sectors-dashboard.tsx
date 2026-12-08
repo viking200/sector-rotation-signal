@@ -12,7 +12,7 @@ import { DataLoadError, DataNotice } from "@/components/charts/data-notice";
 import { useDataService } from "@/hooks/use-data-service";
 import { formatPercent } from "@/lib/utils";
 import { IS_LIVE_DATA, SECTOR_TICKERS, tickerToSector } from "@/lib/constants";
-import { getSectorColor } from "@/lib/chart-config";
+import { getSectorColor, SERIES_COLORS } from "@/lib/chart-config";
 import type {
   SectorPerformance,
   VolumeDataPoint,
@@ -119,8 +119,8 @@ function SectorSelector({
             title={tickerToSector[ticker]}
             className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors border ${
               isActive
-                ? "bg-primary/15 text-primary border-primary/30"
-                : "bg-card/50 text-muted-foreground border-border/40 hover:bg-accent/50 hover:text-foreground"
+                ? "bg-primary/10 text-primary-strong border-primary/40"
+                : "bg-card text-muted-foreground border-border hover:bg-accent/50 hover:text-foreground"
             }`}
           >
             <span
@@ -237,9 +237,9 @@ export function SectorsDashboard() {
 
   const trendIcon = (trend: string) => {
     if (trend === "improving")
-      return <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />;
+      return <TrendingUp className="h-3.5 w-3.5 text-positive-strong" />;
     if (trend === "declining")
-      return <TrendingDown className="h-3.5 w-3.5 text-red-400" />;
+      return <TrendingDown className="h-3.5 w-3.5 text-risk-strong" />;
     return <Minus className="h-3.5 w-3.5 text-muted-foreground" />;
   };
 
@@ -307,7 +307,7 @@ export function SectorsDashboard() {
         {/* ─── Performance Tab ──────────────────────────────── */}
         <TabsContent value="performance">
           <div className="space-y-6 mt-6">
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-base">
                   Monthly Performance by Sector
@@ -325,13 +325,13 @@ export function SectorsDashboard() {
               </CardContent>
             </Card>
 
-            <Card className="bg-card/50 overflow-hidden">
+            <Card className="bg-card overflow-hidden">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base">
                     Sector Performance Summary
                   </CardTitle>
-                  <span className="text-xs text-muted-foreground/50">
+                  <span className="text-xs text-muted-foreground/80">
                     Click column headers to sort
                   </span>
                 </div>
@@ -340,7 +340,7 @@ export function SectorsDashboard() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-border/40">
+                      <tr className="border-b border-border">
                         <SortHeader
                           label="Sector"
                           sortKey="ticker"
@@ -400,7 +400,7 @@ export function SectorsDashboard() {
                       {sortedPerformance.map((s) => (
                         <tr
                           key={s.ticker}
-                          className="border-b border-border/20 hover:bg-accent/30 transition-colors"
+                          className="border-b border-border/70 hover:bg-primary/5 motion-safe:transition-colors motion-safe:duration-150"
                         >
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
@@ -421,8 +421,8 @@ export function SectorsDashboard() {
                           <td
                             className={`text-right px-3 py-3 text-xs font-mono ${
                               s.daily >= 0
-                                ? "text-emerald-400"
-                                : "text-red-400"
+                                ? "text-positive-strong"
+                                : "text-risk-strong"
                             }`}
                           >
                             {formatPercent(s.daily)}
@@ -430,8 +430,8 @@ export function SectorsDashboard() {
                           <td
                             className={`text-right px-3 py-3 text-xs font-mono ${
                               s.weekly >= 0
-                                ? "text-emerald-400"
-                                : "text-red-400"
+                                ? "text-positive-strong"
+                                : "text-risk-strong"
                             }`}
                           >
                             {formatPercent(s.weekly)}
@@ -439,8 +439,8 @@ export function SectorsDashboard() {
                           <td
                             className={`text-right px-3 py-3 text-xs font-mono ${
                               s.monthly >= 0
-                                ? "text-emerald-400"
-                                : "text-red-400"
+                                ? "text-positive-strong"
+                                : "text-risk-strong"
                             }`}
                           >
                             {formatPercent(s.monthly)}
@@ -448,8 +448,8 @@ export function SectorsDashboard() {
                           <td
                             className={`text-right px-3 py-3 text-xs font-mono ${
                               s.quarterly >= 0
-                                ? "text-emerald-400"
-                                : "text-red-400"
+                                ? "text-positive-strong"
+                                : "text-risk-strong"
                             }`}
                           >
                             {formatPercent(s.quarterly)}
@@ -457,8 +457,8 @@ export function SectorsDashboard() {
                           <td
                             className={`text-right px-3 py-3 text-xs font-mono ${
                               s.ytd >= 0
-                                ? "text-emerald-400"
-                                : "text-red-400"
+                                ? "text-positive-strong"
+                                : "text-risk-strong"
                             }`}
                           >
                             {formatPercent(s.ytd)}
@@ -482,7 +482,7 @@ export function SectorsDashboard() {
         {/* ─── Relative Strength Tab ───────────────────────── */}
         <TabsContent value="relative-strength">
           <div className="space-y-6 mt-6">
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-base">
                   Sector Relative Strength Ratio Ranking (vs. SPY)
@@ -492,7 +492,7 @@ export function SectorsDashboard() {
                 <div className="space-y-3">
                   {relativeStrength.map((rs) => (
                     <div key={rs.ticker} className="flex items-center gap-3">
-                      <span className="text-xs font-mono text-muted-foreground/50 w-5 text-right">
+                      <span className="text-xs font-mono text-muted-foreground/80 w-5 text-right">
                         {rs.rank}
                       </span>
                       <span
@@ -537,7 +537,7 @@ export function SectorsDashboard() {
         {/* ─── Volume Tab ──────────────────────────────────── */}
         <TabsContent value="volume">
           <div className="space-y-6 mt-6">
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-base">
                   Volume Ratio by Sector (Current / Prior 20d Average)
@@ -557,7 +557,7 @@ export function SectorsDashboard() {
             </Card>
 
             {/* Sector volume drill-down */}
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-base">
                   Volume Ratio History — {tickerToSector[volumeTicker]} ({volumeTicker})
@@ -592,7 +592,7 @@ export function SectorsDashboard() {
             </Card>
 
             {/* Volume anomalies */}
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-base">
                   Recent Volume Anomalies (|Z-Score| ≥ 2.0)
@@ -618,7 +618,7 @@ export function SectorsDashboard() {
                       {recentAnomalies.map((a, i) => (
                         <div
                           key={`${a.ticker}-${a.date}-${i}`}
-                          className="flex items-center justify-between py-2 border-b border-border/20 last:border-0"
+                          className="flex items-center justify-between py-2 border-b border-border/70 last:border-0"
                         >
                           <div className="flex items-center gap-2">
                             <span
@@ -664,7 +664,7 @@ export function SectorsDashboard() {
         {/* ─── Volatility Tab ──────────────────────────────── */}
         <TabsContent value="volatility">
           <div className="space-y-6 mt-6">
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-base">
                   10-Day vs. 20-Day Realized Volatility by Sector
@@ -676,12 +676,12 @@ export function SectorsDashboard() {
                   bars={[
                     {
                       key: "realized10d",
-                      color: "hsl(199, 89%, 48%)",
+                      color: SERIES_COLORS.primary,
                       name: "10d Realized Vol (%)",
                     },
                     {
                       key: "realized20d",
-                      color: "hsl(30, 80%, 55%)",
+                      color: SERIES_COLORS.amber,
                       name: "20d Realized Vol (%)",
                     },
                   ]}
@@ -694,7 +694,7 @@ export function SectorsDashboard() {
             </Card>
 
             {/* Sector volatility drill-down */}
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-base">
                   VIX vs. Realized Volatility — {tickerToSector[volatilityTicker]} ({volatilityTicker})
@@ -710,19 +710,19 @@ export function SectorsDashboard() {
                   dataKeys={[
                     {
                       key: "realized20d",
-                      color: "hsl(199, 89%, 48%)",
+                      color: SERIES_COLORS.primary,
                       name: "20d Realized Vol",
                       yAxisId: "left",
                     },
                     {
                       key: "vix",
-                      color: "hsl(30, 80%, 55%)",
+                      color: SERIES_COLORS.amber,
                       name: "Market ^VIX",
                       yAxisId: "left",
                     },
                     {
                       key: "volSpread",
-                      color: "hsl(45, 90%, 55%)",
+                      color: SERIES_COLORS.violet,
                       name: "VIX − Realized Spread",
                       yAxisId: "right",
                       dashed: true,
@@ -742,7 +742,7 @@ export function SectorsDashboard() {
             </Card>
 
             {/* Per-sector volatility grid */}
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-base">
                   Latest Volatility Metrics by Sector
@@ -766,36 +766,36 @@ export function SectorsDashboard() {
                       </span>
                       <div className="flex-1 grid grid-cols-5 gap-3 text-xs font-mono">
                         <div>
-                          <span className="text-muted-foreground/50 block text-[10px]">
+                          <span className="text-muted-foreground/80 block text-[10px]">
                             10d Vol
                           </span>
                           {v.realizedVol10d.toFixed(1)}%
                         </div>
                         <div>
-                          <span className="text-muted-foreground/50 block text-[10px]">
+                          <span className="text-muted-foreground/80 block text-[10px]">
                             20d Vol
                           </span>
                           {v.realizedVol20d.toFixed(1)}%
                         </div>
                         <div>
-                          <span className="text-muted-foreground/50 block text-[10px]">
+                          <span className="text-muted-foreground/80 block text-[10px]">
                             vs SPY
                           </span>
                           {v.volVsSpy.toFixed(2)}×
                         </div>
                         <div>
-                          <span className="text-muted-foreground/50 block text-[10px]">
+                          <span className="text-muted-foreground/80 block text-[10px]">
                             ^VIX
                           </span>
                           {v.vix.toFixed(1)}%
                         </div>
                         <div>
-                          <span className="text-muted-foreground/50 block text-[10px]">
+                          <span className="text-muted-foreground/80 block text-[10px]">
                             VIX − Vol
                           </span>
                           <span
                             className={
-                              v.volSpread < 0 ? "text-amber-400" : ""
+                              v.volSpread < 0 ? "text-risk-strong" : ""
                             }
                           >
                             {v.volSpread > 0 ? "+" : ""}
@@ -814,7 +814,7 @@ export function SectorsDashboard() {
         {/* ─── Rotation Tab ────────────────────────────────── */}
         <TabsContent value="rotation">
           <div className="space-y-6 mt-6">
-            <Card className="bg-card/50">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-base">
                   Aggregate Rotation Score Over Time
@@ -829,7 +829,7 @@ export function SectorsDashboard() {
                   dataKeys={[
                     {
                       key: "score",
-                      color: "hsl(45, 90%, 55%)",
+                      color: SERIES_COLORS.primary,
                       name: "Rotation Score",
                     },
                   ]}
@@ -845,7 +845,7 @@ export function SectorsDashboard() {
             </Card>
 
             {latestRotation && (
-              <Card className="bg-card/50">
+              <Card className="bg-card">
                 <CardHeader>
                   <CardTitle className="text-base">
                     Current Sector Rotation Scores
@@ -861,9 +861,9 @@ export function SectorsDashboard() {
                           <div
                             key={ticker}
                             title={tickerToSector[ticker]}
-                            className="rounded-lg border border-border/30 p-3 text-center"
+                            className="rounded-lg border border-border p-3 text-center"
                             style={{
-                              backgroundColor: `hsla(${hue}, 60%, 45%, 0.1)`,
+                              backgroundColor: `hsla(${hue}, 70%, 45%, 0.12)`,
                             }}
                           >
                             <span className="text-xs text-muted-foreground block truncate">
@@ -871,7 +871,7 @@ export function SectorsDashboard() {
                             </span>
                             <span
                               className="text-lg font-bold font-mono"
-                              style={{ color: `hsl(${hue}, 60%, 55%)` }}
+                              style={{ color: `hsl(${hue}, 70%, var(--heat-lightness))` }}
                             >
                               {score}
                             </span>

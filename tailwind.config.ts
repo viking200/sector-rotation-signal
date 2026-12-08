@@ -17,7 +17,24 @@ const config: Config = {
         foreground: "hsl(var(--foreground))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
+          strong: "hsl(var(--primary-strong))",
           foreground: "hsl(var(--primary-foreground))",
+        },
+        positive: {
+          DEFAULT: "hsl(var(--positive))",
+          strong: "hsl(var(--positive-strong))",
+        },
+        risk: {
+          DEFAULT: "hsl(var(--risk))",
+          strong: "hsl(var(--risk-strong))",
+        },
+        caution: {
+          DEFAULT: "hsl(var(--caution))",
+          strong: "hsl(var(--caution-strong))",
+        },
+        regime: {
+          rotation: "hsl(var(--regime-rotation))",
+          crisis: "hsl(var(--regime-crisis))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",

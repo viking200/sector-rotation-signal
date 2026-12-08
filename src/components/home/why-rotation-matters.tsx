@@ -44,7 +44,7 @@ export function WhyRotationMatters() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {reasons.map((reason, i) => (
-            <Card key={i} className="bg-card/50 hover:bg-card/80 transition-colors">
+            <Card key={i} className="bg-card">
               <CardContent className="pt-6">
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
                   <reason.icon className="h-5 w-5 text-primary" />

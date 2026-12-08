@@ -8,7 +8,7 @@ interface SampleDataBadgeProps {
 export function SampleDataBadge({ compact = false }: SampleDataBadgeProps) {
   if (compact) {
     return (
-      <div className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2 py-1 text-xs text-amber-400 border border-amber-500/20">
+      <div className="inline-flex items-center gap-1.5 rounded-md bg-caution/10 px-2 py-1 text-xs text-caution-strong border border-caution/20">
         <AlertTriangle className="h-3 w-3" />
         <span>Sample Data</span>
       </div>
@@ -16,9 +16,9 @@ export function SampleDataBadge({ compact = false }: SampleDataBadgeProps) {
   }
 
   return (
-    <div className="flex items-start gap-2 rounded-lg bg-amber-500/5 border border-amber-500/10 px-4 py-3">
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-      <p className="text-xs text-amber-400/80">{SAMPLE_DATA_DISCLAIMER}</p>
+    <div className="flex items-start gap-2 rounded-lg bg-caution/5 border border-caution/10 px-4 py-3">
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-caution-strong" />
+      <p className="text-xs text-caution-strong">{SAMPLE_DATA_DISCLAIMER}</p>
     </div>
   );
 }

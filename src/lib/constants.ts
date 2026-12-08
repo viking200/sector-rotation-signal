@@ -80,10 +80,10 @@ export const tickerToSector: Record<string, string> = Object.fromEntries(
 export const SECTOR_TICKERS = Object.keys(tickerToSector);
 
 export const regimeColors: Record<string, string> = {
-  "risk-on": "hsl(160, 60%, 45%)",
-  "rotation": "hsl(45, 90%, 55%)",
-  "risk-off": "hsl(30, 80%, 55%)",
-  "crisis": "hsl(0, 72%, 51%)",
+  "risk-on": "hsl(var(--regime-risk-on))",
+  "rotation": "hsl(var(--regime-rotation))",
+  "risk-off": "hsl(var(--regime-risk-off))",
+  "crisis": "hsl(var(--regime-crisis))",
 };
 
 export const regimeLabels: Record<string, string> = {

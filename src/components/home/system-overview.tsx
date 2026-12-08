@@ -26,7 +26,7 @@ export function SystemOverview() {
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-2">
           {steps.map((step, i) => (
             <div key={i} className="flex items-center gap-2">
-              <div className="flex flex-col items-center gap-2 rounded-lg border border-border/60 bg-card/50 px-6 py-5 min-w-[140px]">
+              <div className="flex flex-col items-center gap-2 rounded-lg border border-border bg-card px-6 py-5 min-w-[140px]">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
                   <step.icon className="h-5 w-5 text-primary" />
                 </div>
@@ -34,7 +34,7 @@ export function SystemOverview() {
                 <span className="text-xs text-muted-foreground">{step.sub}</span>
               </div>
               {i < steps.length - 1 && (
-                <ArrowRight className="hidden h-4 w-4 text-muted-foreground/40 sm:block" />
+                <ArrowRight className="hidden h-4 w-4 text-muted-foreground/70 sm:block" />
               )}
             </div>
           ))}
